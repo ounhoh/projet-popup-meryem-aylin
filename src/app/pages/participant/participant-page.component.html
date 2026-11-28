@@ -1,0 +1,49 @@
+<div class="participant-page">
+  <app-site-header />
+
+  <main>
+    <section class="participant-hero">
+      <div class="container participant-hero-grid">
+        <div>
+          <span class="section-kicker">L’espace participant</span>
+          <h1>Chiner, rencontrer,<br /><em>trouver ta pépite.</em></h1>
+          <p>Découvre les vide-dressings, les vide-greniers et les événements POP UP près de chez toi.</p>
+          <div class="participant-actions">
+            <a class="button button-green" href="#participant-events">Explorer les événements <span aria-hidden="true">↗</span></a>
+            <a class="text-button" routerLink="/map">Voir la carte <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="participant-hero-card">
+          <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1100&q=80" alt="Sélection de vêtements colorés sur des portants" />
+          <span>Les pièces passent.<br /><strong>Les histoires restent.</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="participant-steps container" aria-label="Comment participer">
+      <article><span>01</span><div><h2>Repère ton rendez-vous</h2><p>Filtre les événements par ville et par univers.</p></div></article>
+      <article><span>02</span><div><h2>Garde tes coups de cœur</h2><p>Enregistre les événements que tu ne veux pas manquer.</p></div></article>
+      <article><span>03</span><div><h2>Viens chiner en vrai</h2><p>Réserve ta visite et retrouve toutes les informations utiles.</p></div></article>
+    </section>
+
+    <section class="participant-events container" id="participant-events" aria-labelledby="participant-events-title">
+      <div class="participant-section-heading">
+        <div><span class="section-kicker">La sélection POP UP</span><h2 id="participant-events-title">Les prochains rendez-vous.</h2></div>
+        <span class="participant-count">{{ events.length }} événements à découvrir</span>
+      </div>
+      <div class="participant-grid">
+        @for (event of events; track event.id) {
+          <app-event-card [event]="event" (selected)="openEvent($event)" />
+        }
+      </div>
+    </section>
+
+    <section class="participant-signup container">
+      <div><span class="section-kicker">Ton carnet personnel</span><h2>Ne rate pas<br /><em>la prochaine pépite.</em></h2></div>
+      <div><p>Crée ton espace pour retrouver tes favoris et tes réservations au même endroit.</p><a class="button button-dark" routerLink="/register">Créer mon espace <span aria-hidden="true">↗</span></a></div>
+    </section>
+  </main>
+
+  <app-site-footer />
+  <app-event-modal [event]="selectedEvent" (closed)="closeEvent()" />
+</div>

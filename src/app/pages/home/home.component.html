@@ -1,0 +1,23 @@
+<div class="page" id="top">
+  <app-site-header (accountRequested)="openAccount()" />
+
+  <main>
+    <app-hero-section />
+
+    <app-event-explorer
+      [events]="events"
+      (eventSelected)="openEvent($event)"
+    />
+
+    <app-newsletter />
+  </main>
+
+  <app-site-footer />
+
+  <app-event-modal
+    [event]="selectedEvent"
+    (closed)="closeEvent()"
+    (accountRequested)="openAccount()"
+  />
+
+</div>

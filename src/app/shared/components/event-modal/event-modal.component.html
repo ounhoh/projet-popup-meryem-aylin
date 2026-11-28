@@ -1,0 +1,42 @@
+@if (event; as selectedEvent) {
+  <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="event-modal-title" (click)="closeFromBackdrop($event.target, $event.currentTarget)">
+    <div class="modal">
+      <button class="modal-close" type="button" aria-label="Fermer" (click)="closed.emit()">×</button>
+      <div class="modal-image">
+        <img [src]="selectedEvent.image" [alt]="selectedEvent.imageAlt" />
+      </div>
+      <div class="modal-body">
+        <div class="modal-eyebrow">{{ selectedEvent.type }}</div>
+        <h2 id="event-modal-title">{{ selectedEvent.title }}</h2>
+        <div class="modal-meta">
+          <span>⌖ {{ selectedEvent.location }}</span>
+          <span>◷ {{ selectedEvent.date }} · {{ selectedEvent.time }}</span>
+        </div>
+        <p class="modal-description">{{ selectedEvent.description }}</p>
+        @if (selectedEvent.standOptions?.length) {
+          <div class="modal-booking-preview">
+            <div class="preview-heading"><span>Formats disponibles</span><small>Les disponibilités évoluent en direct</small></div>
+            <div class="stand-options">
+              @for (stand of selectedEvent.standOptions; track stand.label) {
+                <div class="stand-option" [class.is-low]="stand.available <= 2">
+                  <span class="stand-option__dot" aria-hidden="true"></span>
+                  <div><strong>{{ stand.label }}</strong><small>{{ stand.size }} · {{ stand.available }}/{{ stand.total }} disponibles</small></div>
+                  <b>{{ stand.price }} €</b>
+                </div>
+              }
+            </div>
+            @if (selectedEvent.occupiedSlots?.length) {
+              <p class="occupied-note"><span aria-hidden="true">●</span> Quelques créneaux sont déjà très demandés : {{ selectedEvent.occupiedSlots.join(' · ') }}</p>
+            }
+          </div>
+        }
+        <div class="modal-foot">
+          <small>Les places disponibles sont actualisées pendant l’inscription.</small>
+          <button class="button button-green" type="button" (click)="accountRequested.emit()">
+            Je veux être prévenu·e <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
