@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Output, inject } from
 
 import { AuthService } from '../../../services/auth.service';
 import { BrandLogoComponent } from '../brand-logo/brand-logo.component';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-site-header',
   standalone: true,
-  imports: [BrandLogoComponent],
+  imports: [BrandLogoComponent, RouterLink],
   templateUrl: './site-header.component.html',
   styleUrl: './site-header.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush

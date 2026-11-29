@@ -13,8 +13,25 @@
           <span>◷ {{ selectedEvent.date }} · {{ selectedEvent.time }}</span>
         </div>
         <p class="modal-description">{{ selectedEvent.description }}</p>
+        @if (selectedEvent.standOptions?.length) {
+          <div class="modal-booking-preview">
+            <div class="preview-heading"><span>Formats disponibles</span><small>Les disponibilités évoluent en direct</small></div>
+            <div class="stand-options">
+              @for (stand of selectedEvent.standOptions; track stand.label) {
+                <div class="stand-option" [class.is-low]="stand.available <= 2">
+                  <span class="stand-option__dot" aria-hidden="true"></span>
+                  <div><strong>{{ stand.label }}</strong><small>{{ stand.size }} · {{ stand.available }}/{{ stand.total }} disponibles</small></div>
+                  <b>{{ stand.price }} €</b>
+                </div>
+              }
+            </div>
+            @if (selectedEvent.occupiedSlots?.length) {
+              <p class="occupied-note"><span aria-hidden="true">●</span> Quelques créneaux sont déjà très demandés : {{ selectedEvent.occupiedSlots.join(' · ') }}</p>
+            }
+          </div>
+        }
         <div class="modal-foot">
-          <small>Réservation visuelle uniquement · prototype</small>
+          <small>Prototype visuel · les disponibilités sont indicatives.</small>
           <button class="button button-green" type="button" (click)="accountRequested.emit()">
             Je veux être prévenu·e <span aria-hidden="true">↗</span>
           </button>

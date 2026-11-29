@@ -5,6 +5,14 @@ export interface EventCoordinates {
   lng: number;
 }
 
+export interface StandOption {
+  label: string;
+  size: string;
+  price: number;
+  total: number;
+  available: number;
+}
+
 export interface PopUpEvent {
   id: string;
   title: string;
@@ -18,6 +26,8 @@ export interface PopUpEvent {
   image: string;
   imageAlt: string;
   description: string;
+  standOptions?: StandOption[];
+  occupiedSlots?: string[];
 }
 
 export const EVENT_CATEGORY_LABELS: Record<EventCategory, string> = {
