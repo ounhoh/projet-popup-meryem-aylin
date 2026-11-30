@@ -30,6 +30,7 @@ export class EventMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   @Input({ required: true }) events: PopUpEvent[] = [];
   @Input() fullPage = false;
+  @Input() focusedEvent: PopUpEvent | null = null;
   @Output() readonly eventSelected = new EventEmitter<PopUpEvent>();
 
   private map: L.Map | null = null;
@@ -56,9 +57,17 @@ export class EventMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     window.setTimeout(() => this.map?.invalidateSize(), 0);
   }
 
-  ngOnChanges(_changes: SimpleChanges): void {
-    if (this.viewReady) {
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!this.viewReady) {
+      return;
+    }
+
+    if (changes['events']) {
       this.renderMarkers();
+    }
+    if (changes['focusedEvent'] && this.focusedEvent && this.map) {
+      const { lat, lng } = this.focusedEvent.coordinates;
+      this.map.setView([lat, lng], Math.max(this.map.getZoom(), 12));
     }
   }
 
@@ -86,7 +95,20 @@ export class EventMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       )
     );
 
+    const groups = new Map<string, PopUpEvent[]>();
     for (const event of this.events) {
+      const { lat, lng } = event.coordinates;
+      const key = `${lat},${lng}`;
+      const group = groups.get(key);
+      if (group) {
+        group.push(event);
+      } else {
+        groups.set(key, [event]);
+      }
+    }
+
+    for (const group of groups.values()) {
+      const event = group[0];
       const marker = L.circleMarker(
         [event.coordinates.lat, event.coordinates.lng],
         {
@@ -98,12 +120,36 @@ export class EventMapComponent implements AfterViewInit, OnChanges, OnDestroy {
         }
       );
 
-      marker.bindTooltip(event.title, {
+      const tooltip = document.createElement('span');
+      tooltip.textContent = group.length === 1
+        ? event.title
+        : `${group.length} événements à cet emplacement`;
+      marker.bindTooltip(tooltip, {
         direction: 'top',
         offset: L.point(0, -8),
         opacity: 0.96
       });
-      marker.on('click', () => this.eventSelected.emit(event));
+      if (group.length === 1) {
+        marker.on('click', () => this.eventSelected.emit(event));
+      } else {
+        const content = document.createElement('div');
+        content.className = 'map-event-group';
+        const heading = document.createElement('strong');
+        heading.textContent = `${group.length} événements à cet emplacement`;
+        content.appendChild(heading);
+
+        for (const groupedEvent of group) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = `${groupedEvent.title} — ${groupedEvent.date} · ${groupedEvent.time}`;
+          button.addEventListener('click', () => {
+            marker.closePopup();
+            this.eventSelected.emit(groupedEvent);
+          });
+          content.appendChild(button);
+        }
+        marker.bindPopup(content, { maxHeight: 240 });
+      }
       marker.addTo(this.map);
       this.markers.push(marker);
     }

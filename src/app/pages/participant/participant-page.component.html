@@ -5,6 +5,7 @@
     <section class="participant-hero">
       <div class="container participant-hero-grid">
         <div>
+          <a class="participant-back" routerLink="/"><span aria-hidden="true">←</span> Retour à l’accueil</a>
           <span class="section-kicker">L’espace participant</span>
           <h1>Chiner, rencontrer,<br /><em>trouver ta pépite.</em></h1>
           <p>Découvre les vide-dressings, les vide-greniers et les événements POP UP près de chez toi.</p>
@@ -27,12 +28,15 @@
     </section>
 
     <section class="participant-events container" id="participant-events" aria-labelledby="participant-events-title">
+      @if (eventStore.loadError(); as error) {
+        <p class="event-load-error" role="alert">{{ error }}</p>
+      }
       <div class="participant-section-heading">
         <div><span class="section-kicker">La sélection POP UP</span><h2 id="participant-events-title">Les prochains rendez-vous.</h2></div>
-        <span class="participant-count">{{ events.length }} événements à découvrir</span>
+        <span class="participant-count">{{ events().length }} événements à découvrir</span>
       </div>
       <div class="participant-grid">
-        @for (event of events; track event.id) {
+        @for (event of events(); track event.id) {
           <app-event-card [event]="event" (selected)="openEvent($event)" />
         }
       </div>

@@ -186,6 +186,16 @@ h2 em {
   font-style: normal;
 }
 
+.event-load-error {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border: 1px solid rgba(200, 105, 78, 0.24);
+  border-radius: 12px;
+  color: var(--terracotta);
+  background: rgba(232, 176, 177, 0.18);
+  font-size: 0.86rem;
+}
+
 @media (max-width: 580px) {
   .container {
     width: min(100% - 28px, 500px);
@@ -248,4 +258,26 @@ h2 em {
 
 .map-page .leaflet-tooltip-top::before {
   border-top-color: var(--white);
+}
+
+.map-event-group {
+  display: grid;
+  gap: 6px;
+  min-width: 220px;
+}
+
+.map-event-group strong {
+  color: var(--green-deep);
+}
+
+.map-event-group button {
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--paper);
+  text-align: left;
+}
+
+.map-event-group button:hover,
+.map-event-group button:focus-visible {
+  background: var(--matcha);
 }

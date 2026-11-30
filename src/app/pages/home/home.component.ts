@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { POP_UP_EVENTS } from '../../data/events.data';
 import { PopUpEvent } from '../../models/event.model';
+import { EventsService } from '../../services/events.service';
 import { AccountModalComponent } from '../../shared/components/account-modal/account-modal.component';
 import { EventExplorerComponent } from '../../shared/components/event-explorer/event-explorer.component';
 import { EventModalComponent } from '../../shared/components/event-modal/event-modal.component';
@@ -33,10 +33,15 @@ import { SiteHeaderComponent } from '../../shared/components/site-header/site-he
 })
 export class HomeComponent {
   private readonly router = inject(Router);
+  readonly eventStore = inject(EventsService);
 
-  readonly events = POP_UP_EVENTS;
+  readonly events = this.eventStore.events;
   selectedEvent: PopUpEvent | null = null;
   organizerModalOpen = false;
+
+  constructor() {
+    void this.eventStore.loadEvents();
+  }
 
   openEvent(event: PopUpEvent): void {
     this.selectedEvent = event;

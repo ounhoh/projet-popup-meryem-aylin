@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { POP_UP_EVENTS } from '../../data/events.data';
 import { EventCategory, EVENT_CATEGORY_LABELS, PopUpEvent } from '../../models/event.model';
+import { EventsService } from '../../services/events.service';
 import { EventMapComponent } from '../../shared/components/event-map/event-map.component';
 import { EventModalComponent } from '../../shared/components/event-modal/event-modal.component';
 
@@ -23,26 +23,25 @@ interface MapFilter {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MapPageComponent {
-  readonly events = POP_UP_EVENTS;
+  readonly eventStore = inject(EventsService);
+  readonly events = this.eventStore.events;
   readonly filters: MapFilter[] = [
     { value: 'all', label: 'Toutes les pépites' },
     { value: 'matcha', label: EVENT_CATEGORY_LABELS.matcha },
     { value: 'mode', label: EVENT_CATEGORY_LABELS.mode },
     { value: 'beaute', label: EVENT_CATEGORY_LABELS.beaute },
-    { value: 'seconde-main', label: EVENT_CATEGORY_LABELS['seconde-main'] }
+    { value: 'seconde-main', label: EVENT_CATEGORY_LABELS['seconde-main'] },
+    { value: 'autre', label: EVENT_CATEGORY_LABELS.autre }
   ];
 
-  activeFilter: CategoryFilter = 'all';
-  searchTerm = '';
-  selectedEvent: PopUpEvent | null = this.events[0] ?? null;
-  modalEvent: PopUpEvent | null = null;
+  readonly activeFilter = signal<CategoryFilter>('all');
+  readonly searchTerm = signal('');
+  readonly filteredEvents = computed(() => {
+    const search = this.searchTerm().trim().toLowerCase();
 
-  get filteredEvents(): PopUpEvent[] {
-    const search = this.searchTerm.trim().toLowerCase();
-
-    return this.events.filter((event) => {
+    return this.events().filter((event) => {
       const matchesCategory =
-        this.activeFilter === 'all' || event.category === this.activeFilter;
+        this.activeFilter() === 'all' || event.category === this.activeFilter();
       const matchesSearch =
         !search ||
         event.city.toLowerCase().includes(search) ||
@@ -51,19 +50,33 @@ export class MapPageComponent {
 
       return matchesCategory && matchesSearch;
     });
+  });
+  selectedEvent: PopUpEvent | null = this.events()[0] ?? null;
+  focusedEvent: PopUpEvent | null = null;
+  modalEvent: PopUpEvent | null = null;
+
+  constructor() {
+    void this.eventStore.loadEvents();
   }
 
   selectFilter(filter: CategoryFilter): void {
-    this.activeFilter = filter;
+    this.activeFilter.set(filter);
+    this.keepSelectedEventVisible();
+  }
+
+  search(value: string): void {
+    this.searchTerm.set(value);
     this.keepSelectedEventVisible();
   }
 
   selectEvent(event: PopUpEvent): void {
     this.selectedEvent = event;
+    this.focusedEvent = event;
   }
 
   clearSelectedEvent(): void {
     this.selectedEvent = null;
+    this.focusedEvent = null;
   }
 
   openEventDetails(): void {
@@ -75,8 +88,9 @@ export class MapPageComponent {
   }
 
   private keepSelectedEventVisible(): void {
-    if (!this.selectedEvent || !this.filteredEvents.some((event) => event.id === this.selectedEvent?.id)) {
-      this.selectedEvent = this.filteredEvents[0] ?? null;
+    if (!this.selectedEvent || !this.filteredEvents().some((event) => event.id === this.selectedEvent?.id)) {
+      this.selectedEvent = this.filteredEvents()[0] ?? null;
+      this.focusedEvent = null;
     }
   }
 }

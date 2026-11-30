@@ -1,14 +1,11 @@
-import { Injectable, computed, signal } from '@angular/core';
-import { createClient, SupabaseClient, User } from '@supabase/supabase-js';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { User } from '@supabase/supabase-js';
 
-import { environment } from '../../environments/environment';
+import { SupabaseService } from './supabase.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly client: SupabaseClient = createClient(
-    environment.supabaseUrl,
-    environment.supabaseAnonKey
-  );
+  private readonly client = inject(SupabaseService).client;
 
   readonly user = signal<User | null>(null);
   readonly firstName = computed(() => {

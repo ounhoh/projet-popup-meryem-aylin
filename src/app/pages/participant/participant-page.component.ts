@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { POP_UP_EVENTS } from '../../data/events.data';
 import { PopUpEvent } from '../../models/event.model';
+import { EventsService } from '../../services/events.service';
 import { EventCardComponent } from '../../shared/components/event-card/event-card.component';
 import { EventModalComponent } from '../../shared/components/event-modal/event-modal.component';
 import { SiteFooterComponent } from '../../shared/components/site-footer/site-footer.component';
@@ -17,9 +17,13 @@ import { SiteHeaderComponent } from '../../shared/components/site-header/site-he
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ParticipantPageComponent {
-  readonly events = POP_UP_EVENTS;
+  readonly eventStore = inject(EventsService);
+  readonly events = this.eventStore.events;
   selectedEvent: PopUpEvent | null = null;
 
+  constructor() {
+    void this.eventStore.loadEvents();
+  }
 
   openEvent(event: PopUpEvent): void { this.selectedEvent = event; }
   closeEvent(): void { this.selectedEvent = null; }

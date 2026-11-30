@@ -6,8 +6,12 @@
   <main>
     <app-hero-section (organizerRequested)="openOrganizer()" />
 
+    @if (eventStore.loadError(); as error) {
+      <p class="event-load-error" role="alert">{{ error }}</p>
+    }
+
     <app-event-explorer
-      [events]="events"
+      [events]="events()"
       (eventSelected)="openEvent($event)"
     />
 

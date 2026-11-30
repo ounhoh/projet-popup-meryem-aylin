@@ -28,7 +28,8 @@ export class EventExplorerComponent {
     { value: 'matcha', label: EVENT_CATEGORY_LABELS.matcha },
     { value: 'mode', label: EVENT_CATEGORY_LABELS.mode },
     { value: 'beaute', label: EVENT_CATEGORY_LABELS.beaute },
-    { value: 'seconde-main', label: EVENT_CATEGORY_LABELS['seconde-main'] }
+    { value: 'seconde-main', label: EVENT_CATEGORY_LABELS['seconde-main'] },
+    { value: 'autre', label: EVENT_CATEGORY_LABELS.autre }
   ];
 
   activeFilter: FilterValue = 'all';

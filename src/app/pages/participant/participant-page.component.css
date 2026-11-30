@@ -2,6 +2,8 @@
 .participant-page { min-height: 100vh; background: var(--paper); }
 .participant-hero { padding: 70px 0 82px; background: radial-gradient(circle at 86% 25%, rgba(201,220,174,.32), transparent 28rem); }
 .participant-hero-grid { display: grid; grid-template-columns: 1fr .82fr; gap: 70px; align-items: center; }
+.participant-back { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 20px; color: var(--green-deep); font-size: .86rem; font-weight: 750; }
+.participant-back:hover { color: var(--terracotta); }
 .participant-hero h1 { margin: 20px 0; font-family: Georgia, serif; font-size: clamp(3.2rem, 6vw, 6rem); font-weight: 500; letter-spacing: -.07em; line-height: .95; }
 .participant-hero h1 em, .participant-signup em { color: var(--terracotta); font-style: normal; }
 .participant-hero p { max-width: 470px; color: var(--muted); font-size: 1.08rem; line-height: 1.7; }
