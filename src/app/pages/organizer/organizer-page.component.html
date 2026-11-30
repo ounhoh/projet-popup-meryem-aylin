@@ -8,6 +8,9 @@
     <a class="organizer-back" routerLink="/">
       <span aria-hidden="true">←</span> Retour à l’accueil
     </a>
+    @if (auth.user()) {
+      <a class="organizer-back" routerLink="/mes-evenements">Mes événements</a>
+    }
   </header>
 
   <section class="organizer-hero">
@@ -89,6 +92,12 @@
           <div class="form-field form-field--wide">
             <label for="event-description">Raconte-nous ton idée</label>
             <textarea id="event-description" name="description" rows="4" placeholder="Quelle expérience veux-tu faire vivre ?" required [(ngModel)]="draft.description"></textarea>
+          </div>
+
+          <div class="form-field form-field--wide">
+            <label for="event-price">Prix du billet visiteur (€)</label>
+            <input id="event-price" name="ticketPrice" type="number" min="0" max="999999.99" step="0.01" required [(ngModel)]="draft.ticketPrice" />
+            <small>0 € pour un événement gratuit. Paiement en ligne à partir de 0,50 € (mode test).</small>
           </div>
 
           <div class="stand-choice">

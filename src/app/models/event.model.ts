@@ -38,6 +38,8 @@ export interface PopUpEvent {
   image: string;
   imageAlt: string;
   description: string;
+  createdBy?: string;
+  ticketPriceCents?: number | null;
   standOptions?: StandOption[];
   occupiedSlots?: string[];
 }

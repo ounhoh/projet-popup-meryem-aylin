@@ -10,6 +10,9 @@
     <nav class="map-page__quick-nav" aria-label="Navigation de la carte">
       <a routerLink="/">Accueil</a>
       <a class="is-active" href="/map" aria-current="page">Carte</a>
+      @if (auth.user()) {
+        <a routerLink="/mes-evenements">Mes événements</a>
+      }
     </nav>
   </header>
 

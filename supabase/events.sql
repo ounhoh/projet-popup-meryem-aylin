@@ -15,9 +15,14 @@ create table if not exists public.events (
   image text not null,
   image_alt text not null,
   description text not null,
+  ticket_price_cents integer check (ticket_price_cents = 0 or ticket_price_cents between 50 and 99999999),
   created_by uuid not null references auth.users (id) on delete cascade,
   created_at timestamptz not null default now()
 );
+
+-- Ajout non destructif pour les tables déjà existantes ; les anciens prix restent inconnus.
+alter table public.events add column if not exists ticket_price_cents integer
+  check (ticket_price_cents = 0 or ticket_price_cents between 50 and 99999999);
 
 create index if not exists events_created_at_idx on public.events (created_at desc);
 

@@ -1,0 +1,49 @@
+<app-site-header />
+<main class="my-events container">
+  <a class="back" routerLink="/">← Retour à l’accueil</a>
+  <span class="section-kicker">Ton espace personnel</span>
+  <h1>Mes événements</h1>
+  @if (!auth.ready()) {
+    <p role="status">Vérification de la connexion…</p>
+  } @else if (auth.user(); as user) {
+    @if (loading()) {
+      <p role="status">Chargement de tes événements…</p>
+    } @else if (error(); as message) {
+      <p role="alert">{{ message }}</p>
+      <button class="button button-green" type="button" (click)="load(user.id)">Réessayer</button>
+    } @else {
+      <section aria-labelledby="created-title">
+        <h2 id="created-title">Les événements que j’ai créés</h2>
+        @if (created().length) {
+          <div class="grid">
+            @for (event of created(); track event.id) {
+              <app-event-card [event]="event" (selected)="selectedEvent.set($event)" />
+            }
+          </div>
+        } @else {
+          <p>Tu n’as pas encore créé d’événement.</p>
+          <a routerLink="/organizer">Créer un événement →</a>
+        }
+      </section>
+      <section aria-labelledby="participating-title">
+        <h2 id="participating-title">Les événements auxquels je participe</h2>
+        <p>Seuls les paiements confirmés apparaissent ici. L’enregistrement peut prendre quelques instants.</p>
+        @if (participating().length) {
+          <div class="grid">
+            @for (event of participating(); track event.id) {
+              <app-event-card [event]="event" (selected)="selectedEvent.set($event)" />
+            }
+          </div>
+        } @else {
+          <p>Tu n’as pas encore de participation payée.</p>
+          <a routerLink="/participant">Découvrir les événements →</a>
+        }
+      </section>
+      <button class="refresh" type="button" (click)="load(user.id)">Actualiser mes événements</button>
+    }
+  } @else {
+    <p>Connecte-toi pour retrouver tes événements.</p>
+    <a class="button button-green" routerLink="/auth">Connexion / inscription</a>
+  }
+</main>
+<app-event-modal [event]="selectedEvent()" (closed)="selectedEvent.set(null)" />

@@ -19,6 +19,7 @@ export interface Database {
           image: string;
           image_alt: string;
           description: string;
+          ticket_price_cents: number | null;
           created_by: string;
           created_at: string;
         };
@@ -37,6 +38,7 @@ export interface Database {
           image: string;
           image_alt: string;
           description: string;
+          ticket_price_cents?: number | null;
           created_by: string;
           created_at?: string;
         };
@@ -54,7 +56,28 @@ export interface Database {
           image?: string;
           image_alt?: string;
           description?: string;
+          ticket_price_cents?: number | null;
         };
+        Relationships: [];
+      };
+      payment_orders: {
+        Row: {
+          stripe_session_id: string;
+          event_id: string;
+          user_id: string;
+          amount_cents: number;
+          currency: string;
+          created_at: string;
+        };
+        Insert: {
+          stripe_session_id: string;
+          event_id: string;
+          user_id: string;
+          amount_cents: number;
+          currency: string;
+          created_at?: string;
+        };
+        Update: never;
         Relationships: [];
       };
     };

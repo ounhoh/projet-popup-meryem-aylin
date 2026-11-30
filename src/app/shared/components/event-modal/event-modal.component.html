@@ -13,28 +13,41 @@
           <span>◷ {{ selectedEvent.date }} · {{ selectedEvent.time }}</span>
         </div>
         <p class="modal-description">{{ selectedEvent.description }}</p>
-        @if (selectedEvent.standOptions?.length) {
-          <div class="modal-booking-preview">
-            <div class="preview-heading"><span>Formats disponibles</span><small>Les disponibilités évoluent en direct</small></div>
-            <div class="stand-options">
-              @for (stand of selectedEvent.standOptions; track stand.label) {
-                <div class="stand-option" [class.is-low]="stand.available <= 2">
-                  <span class="stand-option__dot" aria-hidden="true"></span>
-                  <div><strong>{{ stand.label }}</strong><small>{{ stand.size }} · {{ stand.available }}/{{ stand.total }} disponibles</small></div>
-                  <b>{{ stand.price }} €</b>
-                </div>
-              }
-            </div>
-            @if (selectedEvent.occupiedSlots?.length) {
-              <p class="occupied-note"><span aria-hidden="true">●</span> Quelques créneaux sont déjà très demandés : {{ selectedEvent.occupiedSlots.join(' · ') }}</p>
-            }
-          </div>
+        <div class="modal-booking-preview">
+          @if (selectedEvent.ticketPriceCents; as price) {
+            <strong>Billet visiteur : {{ formatPrice(price) }}</strong>
+          } @else if (selectedEvent.ticketPriceCents === 0) {
+            <strong>Entrée gratuite</strong>
+          } @else {
+            <strong>Prix non renseigné</strong>
+          }
+        </div>
+        @if (errorMessage(); as error) {
+          <p role="alert">{{ error }}</p>
         }
         <div class="modal-foot">
-          <small>Prototype visuel · les disponibilités sont indicatives.</small>
-          <button class="button button-green" type="button" (click)="accountRequested.emit()">
-            Je veux être prévenu·e <span aria-hidden="true">↗</span>
-          </button>
+          @if (selectedEvent.ticketPriceCents && selectedEvent.ticketPriceCents > 0) {
+            <small>Paiement test : aucun débit réel.</small>
+            @if (!auth.ready()) {
+              <small>Vérification de la connexion…</small>
+            } @else if (auth.user(); as user) {
+              @if (paymentStatus() === 'paid') {
+                <strong>Tu participes déjà à cet événement.</strong>
+              } @else if (paymentStatus() === 'loading') {
+                <small>Vérification de ta participation…</small>
+              } @else if (paymentStatus() === 'error') {
+                <button class="button button-green" type="button" (click)="checkPayment(user.id, selectedEvent.id)">Réessayer</button>
+              } @else {
+                <button class="button button-green" type="button" [disabled]="paying()" (click)="pay(selectedEvent)">
+                  {{ paying() ? 'Redirection…' : 'Payer mon entrée' }} <span aria-hidden="true">↗</span>
+                </button>
+              }
+            } @else {
+              <a class="button button-green" routerLink="/auth">Se connecter pour payer <span aria-hidden="true">↗</span></a>
+            }
+          } @else {
+            <small>Aucun paiement en ligne proposé pour cet événement.</small>
+          }
         </div>
       </div>
     </div>

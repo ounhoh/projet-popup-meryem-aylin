@@ -15,6 +15,7 @@ interface OrganizerEventDraft {
   date: string;
   time: string;
   description: string;
+  ticketPrice: number | null;
 }
 
 @Component({
@@ -37,7 +38,8 @@ export class OrganizerPageComponent {
     location: '',
     date: '',
     time: '',
-    description: ''
+    description: '',
+    ticketPrice: null
   };
 
   readonly created = signal(false);
@@ -60,9 +62,16 @@ export class OrganizerPageComponent {
     const date = this.draft.date;
     const time = this.draft.time.trim();
     const description = this.draft.description.trim();
+    const price = this.draft.ticketPrice;
+    const cents = price === null ? NaN : Math.round(price * 100);
 
     if (!title || !organizerName || !category || !city || !location || !date || !time || !description) {
       this.errorMessage.set('Complète tous les champs obligatoires avant de publier.');
+      return;
+    }
+    if (price === null || !Number.isFinite(price) || Math.abs(price * 100 - cents) > 0.000001 ||
+        (cents !== 0 && (cents < 50 || cents > 99999999))) {
+      this.errorMessage.set('Le prix doit être de 0 € ou compris entre 0,50 € et 999 999,99 €, avec deux décimales maximum.');
       return;
     }
 
@@ -76,7 +85,8 @@ export class OrganizerPageComponent {
         location,
         date,
         time,
-        description
+        description,
+        ticketPriceCents: cents
       });
       this.created.set(true);
     } catch (error) {

@@ -8,6 +8,7 @@ export class AuthService {
   private readonly client = inject(SupabaseService).client;
 
   readonly user = signal<User | null>(null);
+  readonly ready = signal(false);
   readonly firstName = computed(() => {
     const user = this.user();
     const meta = user?.user_metadata ?? {};
@@ -16,8 +17,10 @@ export class AuthService {
   });
 
   constructor() {
-    this.client.auth.getSession().then(({ data }) => this.user.set(data.session?.user ?? null));
-    this.client.auth.onAuthStateChange((_event, session) => this.user.set(session?.user ?? null));
+    this.client.auth.onAuthStateChange((_event, session) => {
+      this.user.set(session?.user ?? null);
+      this.ready.set(true);
+    });
   }
 
   async signIn(email: string, password: string): Promise<string | null> {

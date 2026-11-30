@@ -5,6 +5,8 @@ import { MapPageComponent } from './pages/map/map-page.component';
 import { HomeComponent } from './pages/home/home.component';
 import { OrganizerPageComponent } from './pages/organizer/organizer-page.component';
 import { ParticipantPageComponent } from './pages/participant/participant-page.component';
+import { PaymentResultComponent } from './pages/payment-result/payment-result.component';
+import { MyEventsComponent } from './pages/my-events/my-events.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -12,5 +14,7 @@ export const routes: Routes = [
   { path: 'map', component: MapPageComponent },
   { path: 'participant', component: ParticipantPageComponent },
   { path: 'organizer', component: OrganizerPageComponent },
+  { path: 'paiement', component: PaymentResultComponent },
+  { path: 'mes-evenements', component: MyEventsComponent },
   { path: '**', redirectTo: '' }
 ];

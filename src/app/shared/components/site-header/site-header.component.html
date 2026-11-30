@@ -8,6 +8,9 @@
         <span aria-hidden="true">⌖</span> La carte
       </a>
       <a routerLink="/organizer" (click)="closeMenu()">Organiser</a>
+      @if (auth.user()) {
+        <a routerLink="/mes-evenements" (click)="closeMenu()">Mes événements</a>
+      }
       <a routerLink="/" fragment="newsletter" (click)="closeMenu()">À propos</a>
     </nav>
 

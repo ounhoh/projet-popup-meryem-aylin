@@ -1,0 +1,13 @@
+:host { display: block; min-height: 100vh; background: var(--paper); }
+.my-events { padding-top: 45px; padding-bottom: 90px; }
+.back { display: block; margin-bottom: 30px; color: var(--green-deep); font-weight: 700; }
+h1, h2 { font-family: Georgia, serif; font-weight: 500; letter-spacing: -.05em; }
+h1 { margin: 12px 0 35px; font-size: clamp(3rem, 6vw, 5rem); }
+h2 { font-size: clamp(2rem, 4vw, 3rem); }
+section { padding: 20px 0 45px; border-top: 1px solid var(--line); }
+section p { color: var(--muted); }
+section a, .refresh { color: var(--green-deep); font-weight: 700; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.refresh { padding: 0; background: none; text-decoration: underline; }
+@media (max-width: 850px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 580px) { .grid { grid-template-columns: 1fr; } }

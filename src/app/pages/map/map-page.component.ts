@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 
 import { EventCategory, EVENT_CATEGORY_LABELS, PopUpEvent } from '../../models/event.model';
 import { EventsService } from '../../services/events.service';
+import { AuthService } from '../../services/auth.service';
 import { EventMapComponent } from '../../shared/components/event-map/event-map.component';
 import { EventModalComponent } from '../../shared/components/event-modal/event-modal.component';
 
@@ -24,6 +25,7 @@ interface MapFilter {
 })
 export class MapPageComponent {
   readonly eventStore = inject(EventsService);
+  readonly auth = inject(AuthService);
   readonly events = this.eventStore.events;
   readonly filters: MapFilter[] = [
     { value: 'all', label: 'Toutes les pépites' },
