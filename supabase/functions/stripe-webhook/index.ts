@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import Stripe from 'npm:stripe@17.7.0';
 import { recordPayment } from '../_shared/record-payment.ts';
+import { expireSellerSession, recordSellerPayment } from '../_shared/seller-payment.ts';
 
 Deno.serve(async (request) => {
   if (request.method !== 'POST') return new Response('Méthode non autorisée.', { status: 405 });
@@ -26,6 +27,15 @@ Deno.serve(async (request) => {
     return new Response('Signature invalide.', { status: 400 });
   }
   if (event.livemode) return new Response('Mode réel interdit.', { status: 400 });
+  if (event.type === 'checkout.session.expired' && event.data.object.metadata?.kind === 'seller') {
+    try {
+      await expireSellerSession(createClient(supabaseUrl, serviceKey), event.data.object);
+      return new Response('OK');
+    } catch (error) {
+      console.error('Libération du stand impossible :', error);
+      return new Response('Libération impossible.', { status: 500 });
+    }
+  }
   if (event.type !== 'checkout.session.completed' && event.type !== 'checkout.session.async_payment_succeeded') {
     return new Response('Événement ignoré.', { status: 200 });
   }
@@ -34,7 +44,8 @@ Deno.serve(async (request) => {
   if (session.payment_status !== 'paid') return new Response('Paiement non confirmé.', { status: 200 });
   const client = createClient(supabaseUrl, serviceKey);
   try {
-    await recordPayment(client, session);
+    if (session.metadata?.kind === 'seller') await recordSellerPayment(client, session);
+    else await recordPayment(client, session);
   } catch (error) {
     console.error('Enregistrement du paiement impossible :', error);
     return new Response('Enregistrement impossible.', { status: 500 });

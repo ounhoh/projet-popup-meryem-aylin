@@ -20,6 +20,7 @@ export interface Database {
           image_alt: string;
           description: string;
           ticket_price_cents: number | null;
+          seller_space_count: number;
           created_by: string;
           created_at: string;
         };
@@ -39,6 +40,7 @@ export interface Database {
           image_alt: string;
           description: string;
           ticket_price_cents?: number | null;
+          seller_space_count?: number;
           created_by: string;
           created_at?: string;
         };
@@ -57,6 +59,7 @@ export interface Database {
           image_alt?: string;
           description?: string;
           ticket_price_cents?: number | null;
+          seller_space_count?: number;
         };
         Relationships: [];
       };
@@ -75,6 +78,20 @@ export interface Database {
           user_id: string;
           amount_cents: number;
           currency: string;
+          created_at?: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
+      seller_space_reservations: {
+        Row: { event_id: string; user_id: string; status: 'pending' | 'paid' | 'expired' };
+        Insert: {
+          event_id: string;
+          user_id: string;
+          attempt_id?: string;
+          status: 'pending' | 'paid' | 'expired';
+          stripe_session_id?: string | null;
+          expires_at: number;
           created_at?: string;
         };
         Update: never;
@@ -132,6 +149,10 @@ export interface Database {
       };
     };
     Views: {
+      seller_space_availability: {
+        Row: { event_id: string; seller_space_count: number; available: number };
+        Relationships: [];
+      };
       event_registration_counts: {
         Row: { event_id: string; status: 'confirmed' | 'waitlist'; total: number };
         Relationships: [];

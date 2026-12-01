@@ -41,6 +41,21 @@ revoke all on public.event_registrations from public, anon, authenticated;
 grant insert on public.event_registrations to anon, authenticated;
 grant select (event_id, user_id, status) on public.event_registrations to authenticated;
 
+do $$
+begin
+  if to_regprocedure('public.has_active_seller_space(text)') is not null then
+    alter policy "Ajout d'une inscription ou liste d'attente" on public.event_registrations
+      with check (
+        (user_id is null or auth.uid() = user_id)
+        and not public.has_active_seller_space(event_id)
+        and exists (
+          select 1 from public.events
+          where events.id::text = event_registrations.event_id and events.ticket_price_cents = 0
+        )
+      );
+  end if;
+end $$;
+
 create or replace view public.event_registration_counts as
   select event_id, status, count(*) as total
   from public.event_registrations

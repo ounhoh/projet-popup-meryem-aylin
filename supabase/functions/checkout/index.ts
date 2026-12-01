@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import Stripe from 'npm:stripe@17.7.0';
 import { recordPayment } from '../_shared/record-payment.ts';
+import { recordSellerPayment } from '../_shared/seller-payment.ts';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -43,7 +44,10 @@ Deno.serve(async (request) => {
       if (session.livemode || session.metadata?.user_id !== user.id) {
         return json({ error: 'Session introuvable.' }, 404);
       }
-      if (session.payment_status === 'paid') await recordPayment(admin, session);
+      if (session.payment_status === 'paid') {
+        if (session.metadata?.kind === 'seller') await recordSellerPayment(admin, session);
+        else await recordPayment(admin, session);
+      }
       return json({ paid: session.payment_status === 'paid' });
     }
     if (typeof body.eventId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.eventId)) {

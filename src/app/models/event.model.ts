@@ -52,6 +52,7 @@ export interface PopUpEvent {
   description: string;
   createdBy?: string;
   ticketPriceCents?: number | null;
+  sellerSpaceCount?: number;
   capacity?: number;
   initialRegistered?: number;
   standOptions?: StandOption[];

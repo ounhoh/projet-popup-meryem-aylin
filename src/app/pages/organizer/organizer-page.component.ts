@@ -16,6 +16,8 @@ interface OrganizerEventDraft {
   time: string;
   description: string;
   ticketPrice: number | null;
+  offersSellerSpaces: boolean;
+  sellerSpaceCount: number | null;
 }
 
 @Component({
@@ -39,7 +41,9 @@ export class OrganizerPageComponent {
     date: '',
     time: '',
     description: '',
-    ticketPrice: null
+    ticketPrice: null,
+    offersSellerSpaces: false,
+    sellerSpaceCount: null
   };
 
   readonly created = signal(false);
@@ -74,6 +78,12 @@ export class OrganizerPageComponent {
       this.errorMessage.set('Le prix doit être de 0 € ou compris entre 0,50 € et 999 999,99 €, avec deux décimales maximum.');
       return;
     }
+    const spaces = category === 'seconde-main' && this.draft.offersSellerSpaces ? this.draft.sellerSpaceCount : 0;
+    if (spaces === null || !Number.isInteger(spaces) || spaces < 0 || spaces > 10000 ||
+        (this.draft.offersSellerSpaces && category === 'seconde-main' && spaces === 0)) {
+      this.errorMessage.set('Indique un nombre entier de stands entre 1 et 10 000.');
+      return;
+    }
 
     this.saving.set(true);
     try {
@@ -86,7 +96,8 @@ export class OrganizerPageComponent {
         date,
         time,
         description,
-        ticketPriceCents: cents
+        ticketPriceCents: cents,
+        sellerSpaceCount: spaces
       });
       this.created.set(true);
     } catch (error) {

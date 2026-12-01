@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { FunctionsHttpError } from '@supabase/supabase-js';
 
 import { PopUpEvent, StandOption } from '../../../models/event.model';
 import { AuthService } from '../../../services/auth.service';
 import { ParticipationService } from '../../../services/participation.service';
 import { PaymentsService } from '../../../services/payments.service';
+import { SellerSpacesService } from '../../../services/seller-spaces.service';
 import { SupabaseService } from '../../../services/supabase.service';
 
 @Component({
@@ -26,6 +28,7 @@ export class EventModalComponent {
       this.standConfirmationMessage.set('');
       this.selectedStand.set(null);
       this.paymentStatus.set('loading');
+      this.sellerStatus.set('loading');
       this.prefillContactFields();
     }
     this.selectedEvent.set(value);
@@ -46,6 +49,8 @@ export class EventModalComponent {
   readonly standConfirmationMessage = signal('');
   readonly selectedStand = signal<StandOption | null>(null);
   readonly paymentStatus = signal<'loading' | 'paid' | 'unpaid' | 'error'>('loading');
+  readonly sellerStatus = signal<'loading' | 'pending' | 'paid' | 'available' | 'error'>('loading');
+  readonly sellerAvailable = signal(0);
 
   participantName = '';
   participantEmail = '';
@@ -54,9 +59,11 @@ export class EventModalComponent {
   exhibitorBrand = '';
 
   private paymentCheck = 0;
+  private sellerCheck = 0;
   private lastUserId: string | null | undefined;
   private readonly client = inject(SupabaseService).client;
   private readonly payments = inject(PaymentsService);
+  private readonly sellerSpaces = inject(SellerSpacesService);
 
   constructor() {
     void this.participation.loadState();
@@ -74,10 +81,54 @@ export class EventModalComponent {
       }
       this.prefillContactFields();
       this.paymentCheck++;
+      this.sellerCheck++;
+      if (event?.createdBy && event.sellerSpaceCount) {
+        void this.checkSeller(event.id, user?.id ?? null);
+      }
       if (event?.createdBy && user && event.ticketPriceCents && event.ticketPriceCents > 0) {
         void this.checkPayment(user.id, event.id);
       }
     });
+  }
+
+  async checkSeller(eventId: string, userId: string | null): Promise<void> {
+    const check = ++this.sellerCheck;
+    this.sellerStatus.set('loading');
+    try {
+      const state = await this.sellerSpaces.status(eventId, userId);
+      if (check !== this.sellerCheck || this.event?.id !== eventId || (this.auth.user()?.id ?? null) !== userId) return;
+      this.sellerAvailable.set(state.available);
+      this.sellerStatus.set(state.status === 'paid' || state.status === 'pending' ? state.status : 'available');
+    } catch (error) {
+      if (check !== this.sellerCheck || this.event?.id !== eventId || (this.auth.user()?.id ?? null) !== userId) return;
+      this.standErrorMessage.set(error instanceof Error ? error.message : 'Impossible de vérifier les stands.');
+      this.sellerStatus.set('error');
+    }
+  }
+
+  async rentSpace(event: PopUpEvent): Promise<void> {
+    if (this.paying() || !this.auth.user() || !event.createdBy || !event.sellerSpaceCount ||
+        (this.sellerStatus() !== 'available' && this.sellerStatus() !== 'pending')) return;
+    this.paying.set(true);
+    this.standErrorMessage.set('');
+    try {
+      const { data, error } = await this.client.functions.invoke<{ url: string }>('seller-checkout', {
+        body: { eventId: event.id }
+      });
+      if (error instanceof FunctionsHttpError) {
+        const details: unknown = await error.context.json();
+        if (typeof details === 'object' && details !== null && 'error' in details && typeof details.error === 'string') {
+          throw new Error(details.error);
+        }
+      }
+      if (error || !data?.url) throw new Error('Impossible de démarrer la location. Actualise les disponibilités et réessaie.');
+      const url = new URL(data.url);
+      if (url.protocol !== 'https:' || url.hostname !== 'checkout.stripe.com') throw new Error('Adresse de paiement invalide.');
+      window.location.assign(url.href);
+    } catch (error) {
+      this.standErrorMessage.set(error instanceof Error ? error.message : 'Impossible de louer ce stand.');
+      this.paying.set(false);
+    }
   }
 
   private prefillContactFields(): void {

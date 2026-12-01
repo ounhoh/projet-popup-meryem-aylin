@@ -22,6 +22,7 @@ export interface NewPopUpEvent {
   time: string;
   description: string;
   ticketPriceCents: number;
+  sellerSpaceCount: number;
 }
 
 type EventRow = Database['public']['Tables']['events']['Row'];
@@ -92,6 +93,7 @@ export class EventsService {
         image_alt: `${input.title} à ${input.city}`,
         description: input.description,
         ticket_price_cents: input.ticketPriceCents,
+        seller_space_count: input.sellerSpaceCount,
         created_by: user.id
       })
       .select()
@@ -164,7 +166,8 @@ export class EventsService {
       imageAlt: row.image_alt,
       description: row.description,
       createdBy: row.created_by,
-      ticketPriceCents: row.ticket_price_cents
+      ticketPriceCents: row.ticket_price_cents,
+      sellerSpaceCount: row.seller_space_count
     };
   }
 

@@ -39,6 +39,20 @@
           <a routerLink="/participant">Découvrir les événements →</a>
         }
       </section>
+      <section aria-labelledby="seller-title">
+        <h2 id="seller-title">Mes événements en tant que vendeur</h2>
+        <p>Les stands apparaissent après confirmation du paiement test.</p>
+        @if (selling().length) {
+          <div class="grid">
+            @for (event of selling(); track event.id) {
+              <app-event-card [event]="event" (selected)="selectedEvent.set($event)" />
+            }
+          </div>
+        } @else {
+          <p>Tu n’as pas encore réservé de stand.</p>
+          <a routerLink="/participant">Découvrir les événements →</a>
+        }
+      </section>
       <button class="refresh" type="button" (click)="load(user.id)">Actualiser mes événements</button>
     }
   } @else {

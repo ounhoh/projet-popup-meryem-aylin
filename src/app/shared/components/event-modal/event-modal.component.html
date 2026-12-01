@@ -33,7 +33,7 @@
           <div class="entry-price-row">
             @if (selectedEvent.ticketPriceCents; as price) {
               <strong>Billet d’entrée : {{ formatPrice(price) }}</strong>
-              <small>Tarif participant · indépendant de la location de stand</small>
+              <small>Tarif visiteur · entrée incluse avec un stand</small>
             } @else if (selectedEvent.ticketPriceCents === 0) {
               <strong>Entrée gratuite</strong>
               <small>Inscription participant gratuite</small>
@@ -57,6 +57,14 @@
         <div class="modal-foot">
           @if (!selectedEvent.createdBy) {
             <small>Aucune réservation pour cet événement de démonstration.</small>
+          } @else if (selectedEvent.sellerSpaceCount && sellerStatus() === 'loading') {
+            <small>Vérification de ta participation…</small>
+          } @else if (selectedEvent.sellerSpaceCount && sellerStatus() === 'error') {
+            <small>Impossible de vérifier ta participation. Réessaie ci-dessous.</small>
+          } @else if (selectedEvent.sellerSpaceCount && sellerStatus() === 'paid') {
+            <strong>Ton stand est réservé : ton entrée est incluse.</strong>
+          } @else if (selectedEvent.sellerSpaceCount && sellerStatus() === 'pending') {
+            <small>Une réservation de stand est en cours. Termine-la avant de prendre un billet visiteur.</small>
           } @else if (selectedEvent.ticketPriceCents && selectedEvent.ticketPriceCents > 0) {
             <small>Paiement test : aucun débit réel.</small>
             @if (!auth.ready()) {
@@ -118,6 +126,35 @@
             </div>
           }
         </div>
+
+        @if (selectedEvent.createdBy && selectedEvent.sellerSpaceCount) {
+          <section class="modal-stands" aria-label="Location de stand">
+            <div class="preview-heading"><span>Vendre sur cet événement</span></div>
+            <p>Stand classique · 2 m² · 30 € en mode test, entrée incluse.</p>
+            <p>Si tu as déjà acheté une entrée, le stand reste à 30 € supplémentaires.</p>
+            @if (sellerStatus() === 'loading') {
+              <p>Vérification des disponibilités…</p>
+            } @else if (sellerStatus() === 'paid') {
+              <strong>Ton stand est réservé.</strong>
+            } @else if (sellerStatus() === 'error') {
+              <button type="button" class="button button-green" (click)="checkSeller(selectedEvent.id, auth.user()?.id ?? null)">Réessayer</button>
+            } @else if (auth.user()?.id === selectedEvent.createdBy) {
+              <small>Tu organises cet événement.</small>
+            } @else if (sellerStatus() === 'pending' || sellerAvailable() > 0) {
+              <p>{{ sellerAvailable() }} stand(s) encore disponibles.</p>
+              @if (auth.user()) {
+                <button type="button" class="button button-green" [disabled]="paying()" (click)="rentSpace(selectedEvent)">
+                  {{ paying() ? 'Redirection…' : sellerStatus() === 'pending' ? 'Reprendre ma réservation' : 'Louer un stand' }}
+                </button>
+              } @else {
+                <a class="button button-green" routerLink="/auth">Se connecter pour louer</a>
+              }
+            } @else {
+              <strong>Tous les stands sont réservés.</strong>
+            }
+            @if (standErrorMessage(); as standError) { <p class="modal-error" role="alert">{{ standError }}</p> }
+          </section>
+        }
 
         <!-- 2. Location de stands exposants -->
         @if (selectedEvent.standOptions?.length) {
