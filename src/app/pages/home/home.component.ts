@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { afterNextRender, ChangeDetectionStrategy, Component, inject, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { PopUpEvent } from '../../models/event.model';
@@ -29,8 +30,10 @@ import { SiteHeaderComponent } from '../../shared/components/site-header/site-he
   styleUrl: './home.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class HomeComponent {
+export class HomeComponent implements OnDestroy {
   private readonly router = inject(Router);
+  private readonly browserWindow = inject(DOCUMENT).defaultView;
+  private readonly previousScrollRestoration = this.browserWindow?.history.scrollRestoration ?? 'auto';
   readonly eventStore = inject(EventsService);
 
   readonly events = this.eventStore.events;
@@ -38,11 +41,23 @@ export class HomeComponent {
   organizerModalOpen = false;
 
   constructor() {
+    if (this.browserWindow) {
+      this.browserWindow.history.scrollRestoration = 'manual';
+      afterNextRender(() => this.browserWindow?.scrollTo(0, 0));
+    }
+
     void this.eventStore.loadEvents();
   }
 
   openEvent(event: PopUpEvent): void {
     this.selectedEvent = event;
+  }
+
+  openFeaturedEvent(): void {
+    const event = this.events().find(({ id }) => id === 'curly-mood-paris');
+    if (event) {
+      this.openEvent(event);
+    }
   }
 
   closeEvent(): void {
@@ -59,5 +74,11 @@ export class HomeComponent {
 
   closeOrganizer(): void {
     this.organizerModalOpen = false;
+  }
+
+  ngOnDestroy(): void {
+    if (this.browserWindow) {
+      this.browserWindow.history.scrollRestoration = this.previousScrollRestoration;
+    }
   }
 }
