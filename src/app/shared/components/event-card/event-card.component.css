@@ -43,13 +43,36 @@
   z-index: 1;
   top: 14px;
   left: 14px;
+  max-width: calc(100% - 70px);
+  overflow: hidden;
   padding: 7px 10px;
   border-radius: 999px;
-  background: rgba(255, 253, 249, 0.9);
+  background: rgba(255, 253, 249, 0.92);
   font-size: 0.67rem;
   font-weight: 850;
   letter-spacing: 0.06em;
+  text-overflow: ellipsis;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.event-price-badge {
+  position: absolute;
+  z-index: 1;
+  bottom: 12px;
+  left: 14px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.94);
+  color: var(--green-deep);
+  font-size: 0.72rem;
+  font-weight: 850;
+  box-shadow: 0 4px 12px rgba(23, 23, 22, 0.12);
+}
+
+.event-price-badge.is-paid {
+  background: var(--terracotta);
+  color: var(--white);
 }
 
 .event-save {
@@ -113,9 +136,43 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px 13px;
-  margin: 12px 0 16px;
+  margin: 12px 0 10px;
   color: var(--muted);
   font-size: 0.78rem;
+}
+
+.event-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+
+.badge {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 750;
+}
+
+.badge--spots {
+  background: rgba(201, 220, 174, 0.35);
+  color: var(--green-deep);
+}
+
+.badge--full {
+  background: rgba(200, 105, 78, 0.14);
+  color: var(--terracotta);
+}
+
+.badge--stand {
+  background: rgba(23, 23, 22, 0.06);
+  color: var(--ink);
+}
+
+.badge--rating {
+  background: rgba(244, 214, 150, 0.35);
+  color: #6b4e16;
 }
 
 .event-meta span {

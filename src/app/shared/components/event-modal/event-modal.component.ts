@@ -1,15 +1,17 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, effect, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { PopUpEvent } from '../../../models/event.model';
+import { PopUpEvent, StandOption } from '../../../models/event.model';
 import { AuthService } from '../../../services/auth.service';
-import { SupabaseService } from '../../../services/supabase.service';
+import { ParticipationService } from '../../../services/participation.service';
 import { PaymentsService } from '../../../services/payments.service';
+import { SupabaseService } from '../../../services/supabase.service';
 
 @Component({
   selector: 'app-event-modal',
   standalone: true,
-  imports: [RouterLink],
+  imports: [FormsModule, RouterLink],
   templateUrl: './event-modal.component.html',
   styleUrl: './event-modal.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -19,7 +21,12 @@ export class EventModalComponent {
   @Input() set event(value: PopUpEvent | null) {
     if (value !== this.selectedEvent()) {
       this.errorMessage.set('');
+      this.confirmationMessage.set('');
+      this.standErrorMessage.set('');
+      this.standConfirmationMessage.set('');
+      this.selectedStand.set(null);
       this.paymentStatus.set('loading');
+      this.prefillContactFields();
     }
     this.selectedEvent.set(value);
   }
@@ -27,23 +34,63 @@ export class EventModalComponent {
     return this.selectedEvent();
   }
   @Output() readonly closed = new EventEmitter<void>();
+
   readonly auth = inject(AuthService);
+  readonly participation = inject(ParticipationService);
   readonly paying = signal(false);
+  readonly submittingParticipation = signal(false);
+  readonly submittingStand = signal(false);
   readonly errorMessage = signal('');
+  readonly confirmationMessage = signal('');
+  readonly standErrorMessage = signal('');
+  readonly standConfirmationMessage = signal('');
+  readonly selectedStand = signal<StandOption | null>(null);
   readonly paymentStatus = signal<'loading' | 'paid' | 'unpaid' | 'error'>('loading');
+
+  participantName = '';
+  participantEmail = '';
+  exhibitorName = '';
+  exhibitorEmail = '';
+  exhibitorBrand = '';
+
   private paymentCheck = 0;
+  private lastUserId: string | null | undefined;
   private readonly client = inject(SupabaseService).client;
   private readonly payments = inject(PaymentsService);
 
   constructor() {
+    void this.participation.loadState();
+
     effect(() => {
       const event = this.selectedEvent();
       const user = this.auth.user();
+      if ((user?.id ?? null) !== this.lastUserId) {
+        this.lastUserId = user?.id ?? null;
+        this.participantName = '';
+        this.participantEmail = '';
+        this.exhibitorName = '';
+        this.exhibitorEmail = '';
+        this.exhibitorBrand = '';
+      }
+      this.prefillContactFields();
       this.paymentCheck++;
-      if (event && user && event.ticketPriceCents && event.ticketPriceCents > 0) {
+      if (event?.createdBy && user && event.ticketPriceCents && event.ticketPriceCents > 0) {
         void this.checkPayment(user.id, event.id);
       }
     });
+  }
+
+  private prefillContactFields(): void {
+    const user = this.auth.user();
+    if (!user) {
+      return;
+    }
+    const name = this.auth.firstName() || '';
+    const email = user.email || '';
+    if (!this.participantName) this.participantName = name;
+    if (!this.participantEmail) this.participantEmail = email;
+    if (!this.exhibitorName) this.exhibitorName = name;
+    if (!this.exhibitorEmail) this.exhibitorEmail = email;
   }
 
   async checkPayment(userId: string, eventId: string): Promise<void> {
@@ -67,8 +114,104 @@ export class EventModalComponent {
     return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(cents / 100);
   }
 
+  averageRating(event: PopUpEvent): string | null {
+    if (!event.reviews?.length) {
+      return null;
+    }
+    const sum = event.reviews.reduce((acc, r) => acc + r.rating, 0);
+    return (sum / event.reviews.length).toFixed(1).replace('.', ',');
+  }
+
+  stars(rating: number): string {
+    return '★'.repeat(rating) + '☆'.repeat(Math.max(0, 5 - rating));
+  }
+
+  async registerFree(event: PopUpEvent): Promise<void> {
+    if (event.ticketPriceCents !== 0 || this.submittingParticipation() || (event.capacity && this.participation.isFull(event))) {
+      return;
+    }
+    this.errorMessage.set('');
+    this.confirmationMessage.set('');
+    this.submittingParticipation.set(true);
+    try {
+      await this.participation.registerForEvent(event, this.participantName, this.participantEmail);
+      this.confirmationMessage.set(`Inscription confirmée pour « ${event.title} » ! Ta place est réservée.`);
+    } catch (error) {
+      this.errorMessage.set(error instanceof Error ? error.message : 'Impossible de finaliser ton inscription.');
+    } finally {
+      this.submittingParticipation.set(false);
+    }
+  }
+
+  async joinWaitlist(event: PopUpEvent): Promise<void> {
+    if (this.submittingParticipation()) {
+      return;
+    }
+    this.errorMessage.set('');
+    this.confirmationMessage.set('');
+    this.submittingParticipation.set(true);
+    try {
+      await this.participation.joinWaitlist(event, this.participantName, this.participantEmail);
+      this.confirmationMessage.set(`Tu es bien sur la liste d’attente pour « ${event.title} ».`);
+    } catch (error) {
+      this.errorMessage.set(error instanceof Error ? error.message : 'Impossible de rejoindre la liste d’attente.');
+    } finally {
+      this.submittingParticipation.set(false);
+    }
+  }
+
+  chooseStand(event: PopUpEvent, stand: StandOption): void {
+    if (!event.createdBy || this.participation.getStandAvailable(event.id, stand) <= 0) {
+      return;
+    }
+    this.standErrorMessage.set('');
+    this.standConfirmationMessage.set('');
+    this.selectedStand.set(stand);
+  }
+
+  cancelStandSelection(): void {
+    this.selectedStand.set(null);
+    this.standErrorMessage.set('');
+  }
+
+  async confirmStandReservation(event: PopUpEvent): Promise<void> {
+    const stand = this.selectedStand();
+    if (!event.createdBy || !stand || this.submittingStand()) {
+      return;
+    }
+    this.standErrorMessage.set('');
+    this.standConfirmationMessage.set('');
+    this.submittingStand.set(true);
+    try {
+      await this.participation.reserveStand(
+        event,
+        stand,
+        this.exhibitorName,
+        this.exhibitorEmail,
+        this.exhibitorBrand
+      );
+      this.standConfirmationMessage.set(
+        `Stand « ${stand.label} » (${stand.size}, ${stand.price} €) réservé pour ${this.exhibitorBrand.trim()} !`
+      );
+      this.selectedStand.set(null);
+      this.exhibitorBrand = '';
+    } catch (error) {
+      this.standErrorMessage.set(error instanceof Error ? error.message : 'Impossible de réserver ce stand.');
+    } finally {
+      this.submittingStand.set(false);
+    }
+  }
+
   async pay(event: PopUpEvent): Promise<void> {
-    if (this.paying() || this.paymentStatus() !== 'unpaid' || !event.ticketPriceCents || event.ticketPriceCents <= 0) return;
+    if (
+      this.paying() ||
+      this.paymentStatus() !== 'unpaid' ||
+      !event.createdBy ||
+      !event.ticketPriceCents ||
+      event.ticketPriceCents <= 0
+    ) {
+      return;
+    }
     this.errorMessage.set('');
     this.paying.set(true);
     try {

@@ -158,6 +158,7 @@ export class EventsService {
       location: row.location,
       coordinates: { lat: row.lat, lng: row.lng },
       date: this.toDisplayDate(row.date),
+      dateIso: row.date,
       time: row.time,
       image: row.image,
       imageAlt: row.image_alt,
@@ -173,10 +174,12 @@ export class EventsService {
       return date;
     }
 
-    return new Intl.DateTimeFormat('fr-FR', {
+    const formatted = new Intl.DateTimeFormat('fr-FR', {
       weekday: 'long',
       day: 'numeric',
-      month: 'long'
+      month: 'long',
+      year: 'numeric'
     }).format(new Date(year, month - 1, day));
+    return formatted.charAt(0).toUpperCase() + formatted.slice(1);
   }
 }

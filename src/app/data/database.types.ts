@@ -80,8 +80,67 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      event_registrations: {
+        Row: {
+          id: string;
+          event_id: string;
+          user_id: string | null;
+          participant_name: string;
+          participant_email: string;
+          status: 'confirmed' | 'waitlist';
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          event_id: string;
+          user_id?: string | null;
+          participant_name: string;
+          participant_email: string;
+          status: 'confirmed' | 'waitlist';
+          created_at?: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
+      stand_reservations: {
+        Row: {
+          id: string;
+          event_id: string;
+          stand_label: string;
+          stand_size: string;
+          stand_price_eur: number;
+          user_id: string | null;
+          exhibitor_name: string;
+          exhibitor_email: string;
+          brand_name: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          event_id: string;
+          stand_label: string;
+          stand_size: string;
+          stand_price_eur: number;
+          user_id?: string | null;
+          exhibitor_name: string;
+          exhibitor_email: string;
+          brand_name: string;
+          created_at?: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
     };
-    Views: Record<string, never>;
+    Views: {
+      event_registration_counts: {
+        Row: { event_id: string; status: 'confirmed' | 'waitlist'; total: number };
+        Relationships: [];
+      };
+      stand_reservation_counts: {
+        Row: { event_id: string; stand_label: string; total: number };
+        Relationships: [];
+      };
+    };
     Functions: Record<string, never>;
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

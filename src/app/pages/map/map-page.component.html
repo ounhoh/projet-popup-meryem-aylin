@@ -9,7 +9,9 @@
   <header class="map-page__topbar">
     <nav class="map-page__quick-nav" aria-label="Navigation de la carte">
       <a routerLink="/">Accueil</a>
-      <a class="is-active" href="/map" aria-current="page">Carte</a>
+      <a routerLink="/participer">Participer</a>
+      <a routerLink="/organizer">Organiser</a>
+      <a class="is-active" routerLink="/map" aria-current="page">Carte</a>
       @if (auth.user()) {
         <a routerLink="/mes-evenements">Mes événements</a>
       }
@@ -34,16 +36,64 @@
       <p class="event-load-error" role="alert">{{ error }}</p>
     }
 
-    <label class="map-page__search">
-      <span aria-hidden="true">⌕</span>
-      <input
-        type="search"
-        [ngModel]="searchTerm()"
-        (ngModelChange)="search($event)"
-        placeholder="Rechercher une ville ou un événement..."
-        aria-label="Rechercher une ville ou un événement"
-      />
-    </label>
+    <div class="map-page__search-wrap" #searchWrapper>
+      <label class="map-page__search">
+        <span aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="search($event)"
+          (focus)="openCityDropdown()"
+          (click)="openCityDropdown()"
+          placeholder="Rechercher une ville ou un événement..."
+          aria-label="Rechercher une ville ou un événement"
+          aria-haspopup="listbox"
+          [attr.aria-expanded]="cityDropdownOpen()"
+        />
+        @if (selectedCity() || searchTerm()) {
+          <button
+            type="button"
+            class="map-page__search-clear"
+            aria-label="Réinitialiser la recherche"
+            (click)="clearSearchAndCity()"
+          >
+            ×
+          </button>
+        }
+      </label>
+
+      @if (selectedCity(); as activeCity) {
+        <div class="map-page__active-city">
+          <span>Ville : <strong>{{ activeCity }}</strong></span>
+          <button type="button" (click)="selectCity(null)">Toutes les villes ×</button>
+        </div>
+      }
+
+      @if (cityDropdownOpen()) {
+        <div class="map-page__city-dropdown" role="listbox" aria-label="Villes disponibles">
+          <button
+            type="button"
+            class="map-page__city-option"
+            [class.is-selected]="selectedCity() === null"
+            (click)="selectCity(null)"
+          >
+            <span>Toutes les villes</span>
+            <small>{{ events().length }}</small>
+          </button>
+          @for (city of availableCities(); track city.name) {
+            <button
+              type="button"
+              class="map-page__city-option"
+              [class.is-selected]="selectedCity() === city.name"
+              (click)="selectCity(city.name)"
+            >
+              <span>{{ city.name }}</span>
+              <small>{{ city.count }}</small>
+            </button>
+          }
+        </div>
+      }
+    </div>
 
     <div class="map-page__section-label">Univers à découvrir</div>
 
@@ -60,17 +110,11 @@
         </button>
       }
     </div>
-
     <div class="map-page__section-label map-page__section-label--results">Événements sur la carte</div>
-
     <div class="map-page__results">
       @for (event of filteredEvents(); track event.id) {
-        <button
-          class="map-page__result"
-          [class.is-selected]="selectedEvent?.id === event.id"
-          type="button"
-          (click)="selectEvent(event)"
-        >
+        <button class="map-page__result" [class.is-selected]="selectedEvent?.id === event.id"
+          type="button" (click)="selectEvent(event)">
           <span class="map-page__result-city">{{ event.city }}</span>
           <strong>{{ event.title }}</strong>
           <span>{{ event.date }} · {{ event.time }}</span>
@@ -98,7 +142,18 @@
 
         <div class="map-page__detail-meta">
           <span><strong>⌖</strong> {{ event.location }}</span>
-          <span><strong>□</strong> {{ event.date }} · {{ event.time }}</span>
+          <span><strong>◷</strong> {{ event.date }} · {{ event.time }}</span>
+          <span><strong>€</strong> {{ formatEntryPrice(event.ticketPriceCents) }}</span>
+          @if (event.capacity) {
+            <span>
+            <strong>●</strong>
+            @if (participation.isFull(event)) {
+              Complet · Liste d’attente disponible
+            } @else {
+              {{ participation.getRemainingSpots(event) }} / {{ participation.getCapacity(event) }} places restantes
+            }
+            </span>
+          }
         </div>
 
         <p>{{ event.description }}</p>
@@ -106,21 +161,11 @@
         <button class="map-page__detail-cta" type="button" (click)="openEventDetails()">
           Voir le détail complet <span aria-hidden="true">↗</span>
         </button>
-
         <div class="map-page__route">
           <div class="map-page__route-head">
             <strong>Plan de route</strong>
-            <a
-              [href]="'https://www.openstreetmap.org/directions?to=' + event.coordinates.lat + '%2C' + event.coordinates.lng"
-              target="_blank"
-              rel="noopener"
-            >
-              Itinéraire ↗
-            </a>
-          </div>
-          <div class="map-page__route-preview" aria-hidden="true">
-            <span class="map-page__route-line"></span>
-            <span class="map-page__route-pin">●</span>
+            <a [href]="'https://www.openstreetmap.org/directions?to=' + event.coordinates.lat + '%2C' + event.coordinates.lng"
+              target="_blank" rel="noopener">Itinéraire ↗</a>
           </div>
         </div>
       </div>

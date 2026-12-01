@@ -13,26 +13,57 @@
           <span>◷ {{ selectedEvent.date }} · {{ selectedEvent.time }}</span>
         </div>
         <p class="modal-description">{{ selectedEvent.description }}</p>
+        @if (!selectedEvent.createdBy) {
+          <p role="status">Événement de démonstration : les prix, places et avis sont fictifs. Les réservations ne sont pas disponibles.</p>
+        }
+
+        <!-- 1. Entrée participant & jauge -->
         <div class="modal-booking-preview">
-          @if (selectedEvent.ticketPriceCents; as price) {
-            <strong>Billet visiteur : {{ formatPrice(price) }}</strong>
-          } @else if (selectedEvent.ticketPriceCents === 0) {
-            <strong>Entrée gratuite</strong>
-          } @else {
-            <strong>Prix non renseigné</strong>
+          <div class="preview-heading">
+            <span>Entrée participant</span>
+            @if (selectedEvent.capacity && participation.isFull(selectedEvent)) {
+              <strong class="status-pill status-pill--full">Complet (0 place)</strong>
+            } @else if (selectedEvent.capacity) {
+              <strong class="status-pill status-pill--open">
+                {{ participation.getRemainingSpots(selectedEvent) }} / {{ participation.getCapacity(selectedEvent) }} places restantes
+              </strong>
+            }
+          </div>
+
+          <div class="entry-price-row">
+            @if (selectedEvent.ticketPriceCents; as price) {
+              <strong>Billet d’entrée : {{ formatPrice(price) }}</strong>
+              <small>Tarif participant · indépendant de la location de stand</small>
+            } @else if (selectedEvent.ticketPriceCents === 0) {
+              <strong>Entrée gratuite</strong>
+              <small>Inscription participant gratuite</small>
+            } @else {
+              <strong>Prix non renseigné</strong>
+            }
+          </div>
+
+          @if (participation.getWaitlistCount(selectedEvent.id); as waitlistCount) {
+            <p class="waitlist-counter">{{ waitlistCount }} personne(s) déjà sur la liste d’attente</p>
           }
         </div>
-        @if (errorMessage(); as error) {
-          <p role="alert">{{ error }}</p>
+
+        @if (confirmationMessage(); as ok) {
+          <p class="modal-success" role="status">{{ ok }}</p>
         }
+        @if (errorMessage(); as error) {
+          <p class="modal-error" role="alert">{{ error }}</p>
+        }
+
         <div class="modal-foot">
-          @if (selectedEvent.ticketPriceCents && selectedEvent.ticketPriceCents > 0) {
+          @if (!selectedEvent.createdBy) {
+            <small>Aucune réservation pour cet événement de démonstration.</small>
+          } @else if (selectedEvent.ticketPriceCents && selectedEvent.ticketPriceCents > 0) {
             <small>Paiement test : aucun débit réel.</small>
             @if (!auth.ready()) {
               <small>Vérification de la connexion…</small>
             } @else if (auth.user(); as user) {
               @if (paymentStatus() === 'paid') {
-                <strong>Tu participes déjà à cet événement.</strong>
+                <strong class="modal-confirmed">✓ Tu participes déjà à cet événement.</strong>
               } @else if (paymentStatus() === 'loading') {
                 <small>Vérification de ta participation…</small>
               } @else if (paymentStatus() === 'error') {
@@ -45,10 +76,141 @@
             } @else {
               <a class="button button-green" routerLink="/auth">Se connecter pour payer <span aria-hidden="true">↗</span></a>
             }
+          } @else if (selectedEvent.ticketPriceCents !== 0) {
+            <small>Aucune inscription en ligne proposée : prix non renseigné.</small>
+          } @else if (participation.getUserRegistrationStatus(selectedEvent.id) === 'confirmed') {
+            <strong class="modal-confirmed">✓ Ton inscription est confirmée pour cet événement.</strong>
+          } @else if (participation.getUserRegistrationStatus(selectedEvent.id) === 'waitlist') {
+            <strong class="modal-confirmed">✓ Tu es sur la liste d’attente pour cet événement.</strong>
+          } @else if (selectedEvent.capacity && participation.isFull(selectedEvent)) {
+            <div class="inline-participation-box">
+              <p class="inline-participation-note">Cet événement est complet. Les inscriptions sont fermées.</p>
+              <div class="inline-fields">
+                <input type="text" [(ngModel)]="participantName" placeholder="Ton prénom" aria-label="Ton prénom" />
+                <input type="email" [(ngModel)]="participantEmail" placeholder="Ton email" aria-label="Ton email" />
+              </div>
+              <button
+                class="button button-dark"
+                type="button"
+                [disabled]="submittingParticipation()"
+                (click)="joinWaitlist(selectedEvent)"
+              >
+                {{ submittingParticipation() ? 'Enregistrement…' : 'Rejoindre la liste d’attente' }} <span aria-hidden="true">↗</span>
+              </button>
+            </div>
           } @else {
-            <small>Aucun paiement en ligne proposé pour cet événement.</small>
+            @if (participation.loadError(); as loadError) {
+              <p class="modal-error" role="alert">{{ loadError }}</p>
+            }
+            <div class="inline-participation-box">
+              <div class="inline-fields">
+                <input type="text" [(ngModel)]="participantName" placeholder="Ton prénom" aria-label="Ton prénom" />
+                <input type="email" [(ngModel)]="participantEmail" placeholder="Ton email" aria-label="Ton email" />
+              </div>
+              <button
+                class="button button-green"
+                type="button"
+                [disabled]="submittingParticipation()"
+                (click)="registerFree(selectedEvent)"
+              >
+                {{ submittingParticipation() ? 'Inscription…' : 'S’inscrire gratuitement' }} <span aria-hidden="true">↗</span>
+              </button>
+            </div>
           }
         </div>
+
+        <!-- 2. Location de stands exposants -->
+        @if (selectedEvent.standOptions?.length) {
+          <section class="modal-stands" aria-label="Location de stands exposants">
+            <div class="preview-heading">
+              <span>Location de stands (Exposants)</span>
+              <small>Tarif indépendant du billet d’entrée</small>
+            </div>
+
+            <div class="stand-options">
+              @for (stand of selectedEvent.standOptions; track stand.label) {
+                @let avail = participation.getStandAvailable(selectedEvent.id, stand);
+                <div class="stand-option" [class.is-low]="avail > 0 && avail <= 2" [class.is-soldout]="avail === 0">
+                  <span class="stand-option__dot" aria-hidden="true"></span>
+                  <div>
+                    <strong>{{ stand.label }} · {{ stand.size }}</strong>
+                    <small>
+                      @if (avail === 0) {
+                        Déjà loué · 0 / {{ stand.total }} disponible
+                      } @else {
+                        {{ avail }} / {{ stand.total }} disponible(s)
+                      }
+                    </small>
+                  </div>
+                  <div class="stand-option__right">
+                    <b>{{ stand.price }} €</b>
+                    <button
+                      type="button"
+                      class="stand-book-btn"
+                      [disabled]="true"
+                      (click)="chooseStand(selectedEvent, stand)"
+                    >
+                      Démonstration
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+
+            @if (selectedStand(); as chosen) {
+              <div class="stand-form">
+                <strong>Réserver : {{ chosen.label }} ({{ chosen.size }} · {{ chosen.price }} €)</strong>
+                <div class="inline-fields">
+                  <input type="text" [(ngModel)]="exhibitorName" placeholder="Ton prénom / nom" aria-label="Nom de l'exposante" />
+                  <input type="email" [(ngModel)]="exhibitorEmail" placeholder="Email pro" aria-label="Email de l'exposante" />
+                  <input type="text" [(ngModel)]="exhibitorBrand" placeholder="Nom de ta marque" aria-label="Nom de la marque" />
+                </div>
+                <div class="stand-form-actions">
+                  <button type="button" class="button button-green" [disabled]="submittingStand()" (click)="confirmStandReservation(selectedEvent)">
+                    {{ submittingStand() ? 'Réservation…' : 'Confirmer la location' }}
+                  </button>
+                  <button type="button" class="stand-cancel-btn" (click)="cancelStandSelection()">Annuler</button>
+                </div>
+              </div>
+            }
+
+            @if (standConfirmationMessage(); as standOk) {
+              <p class="modal-success" role="status">{{ standOk }}</p>
+            }
+            @if (standErrorMessage(); as standErr) {
+              <p class="modal-error" role="alert">{{ standErr }}</p>
+            }
+          </section>
+        }
+
+        <!-- 3. Avis des participants -->
+        @if (selectedEvent.reviews?.length) {
+          <section class="modal-reviews" aria-label="Avis des participants">
+            <div class="preview-heading">
+              <span>Avis des participants</span>
+              @if (averageRating(selectedEvent); as avg) {
+                <strong class="reviews-avg">★ {{ avg }} / 5 ({{ selectedEvent.reviews!.length }} avis)</strong>
+              }
+            </div>
+
+            <div class="reviews-list">
+              @for (review of selectedEvent.reviews; track review.id) {
+                <article class="review-card">
+                  <div class="review-head">
+                    <strong>{{ review.author }}</strong>
+                    <span class="review-stars" [attr.aria-label]="review.rating + ' sur 5'">{{ stars(review.rating) }} ({{ review.rating }}/5)</span>
+                  </div>
+                  <p>{{ review.comment }}</p>
+                  @if (review.isDemo) { <small>Avis de démonstration</small> }
+                  @if (review.photoUrl) {
+                    <img class="review-photo" [src]="review.photoUrl" [alt]="review.photoAlt ?? 'Photo de l’avis participante'" loading="lazy" />
+                  }
+                  <small>{{ review.dateLabel }}</small>
+                </article>
+              }
+            </div>
+          </section>
+        }
       </div>
     </div>
   </div>

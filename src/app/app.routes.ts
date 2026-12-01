@@ -12,6 +12,7 @@ export const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'auth', component: AuthPageComponent },
   { path: 'map', component: MapPageComponent },
+  { path: 'participer', component: ParticipantPageComponent },
   { path: 'participant', component: ParticipantPageComponent },
   { path: 'organizer', component: OrganizerPageComponent },
   { path: 'paiement', component: PaymentResultComponent },

@@ -70,13 +70,19 @@ Pour activer le parcours :
 4. Dans le tableau de bord Stripe **en mode test**, ajouter un webhook vers `https://<project-ref>.supabase.co/functions/v1/stripe-webhook`, avec les événements `checkout.session.completed` et `checkout.session.async_payment_succeeded`. Copier son secret de signature dans le secret Supabase `STRIPE_WEBHOOK_SECRET`.
 5. Créer un événement payant, se connecter comme visiteur et tester avec la carte Stripe `4242 4242 4242 4242`, une date future et un CVC quelconque. Vérifier également l'annulation et, après le webhook, la présence du paiement dans `payment_orders`. Les anciennes fiches peuvent recevoir un prix via Supabase, en centimes, dans `ticket_price_cents`.
 
-Le retour du navigateur vérifie le statut auprès de Stripe. Le webhook signé ou cette vérification serveur enregistre la confirmation dans `payment_orders` ; elle peut arriver après le retour. Les événements gratuits ne déclenchent pas de paiement ni d'inscription. Cette version ne délivre pas de billet, ne gère ni places limitées ni remboursements, et interdit les clés Stripe réelles : elle n'est pas prête pour encaisser de l'argent réel.
+Le retour du navigateur vérifie le statut auprès de Stripe. Le webhook signé ou cette vérification serveur enregistre la confirmation dans `payment_orders` ; elle peut arriver après le retour. Les événements gratuits ne déclenchent pas de paiement. Cette version ne délivre pas de billet, ne gère ni places limitées ni remboursements, et interdit les clés Stripe réelles : elle n'est pas prête pour encaisser de l'argent réel.
 
 ### Mes événements et protection contre les paiements répétés
 
 L'espace « Mes événements » affiche les événements créés par le compte connecté et les participations dont le paiement a été confirmé. Pour appliquer cette évolution à un projet Supabase existant, réexécuter `supabase/payments.sql` (les paiements existants sont conservés), puis redéployer **les deux** fonctions `checkout` et `stripe-webhook` avec les commandes ci-dessus.
 
-Le serveur refuse un achat déjà enregistré et réutilise la même session Checkout pour les demandes simultanées d'un même compte et événement. Une session ouverte avant le déploiement de cette protection ne peut pas être contrôlée par ce nouveau mécanisme : attendre son expiration avant de tester de nouveaux paiements. En cas d'échec du webhook ou de fermeture de la page, l'enregistrement peut être retardé ; vérifier les journaux Stripe et Supabase si la participation n'apparaît pas. Les paiements gratuits ne créent pas de participation.
+Le serveur refuse un achat déjà enregistré et réutilise la même session Checkout pour les demandes simultanées d'un même compte et événement. Une session ouverte avant le déploiement de cette protection ne peut pas être contrôlée par ce nouveau mécanisme : attendre son expiration avant de tester de nouveaux paiements. En cas d'échec du webhook ou de fermeture de la page, l'enregistrement peut être retardé ; vérifier les journaux Stripe et Supabase si la participation n'apparaît pas.
+
+### Inscriptions gratuites et démonstrations
+
+Après `events.sql`, exécuter `supabase/registrations_and_stands.sql` dans le SQL Editor pour activer l'inscription gratuite aux événements publiés avec un prix de 0 €. Les noms et e-mails ne sont pas publiquement lisibles ; seuls des totaux sont exposés. Une inscription anonyme n'est pas liée à un compte et ne s'affiche pas dans « Mes événements ».
+
+Les événements de démonstration, leurs places, stands et avis sont fictifs et ne peuvent pas être réservés. La location de vrais stands et les jauges pour les événements publiés ne sont pas encore configurées. Les événements payants continuent d'utiliser uniquement Stripe Checkout en mode test.
 
 ## Push GitHub
 

@@ -1,5 +1,5 @@
 .events-section {
-  padding: 70px 0 108px;
+  padding: 70px 0 78px;
   border-top: 1px solid var(--line);
 }
 
@@ -142,7 +142,7 @@
 
 @media (max-width: 580px) {
   .events-section {
-    padding: 70px 0;
+    padding: 70px 0 48px;
   }
 
   .event-toolbar {

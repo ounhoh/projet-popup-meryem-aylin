@@ -3,13 +3,13 @@
     <app-brand-logo />
 
     <nav class="main-nav" aria-label="Navigation principale">
-      <a routerLink="/participant" (click)="closeMenu()">Événements</a>
-      <a class="map-nav-link" routerLink="/map" (click)="closeMenu()">
-        <span aria-hidden="true">⌖</span> La carte
+      <a class="map-nav-link" routerLink="/map" routerLinkActive="is-active" (click)="closeMenu()">
+        <span aria-hidden="true">⌖</span> Carte
       </a>
-      <a routerLink="/organizer" (click)="closeMenu()">Organiser</a>
+      <a routerLink="/participer" routerLinkActive="is-active" (click)="closeMenu()">Participer</a>
+      <a routerLink="/organizer" routerLinkActive="is-active" (click)="closeMenu()">Organiser</a>
       @if (auth.user()) {
-        <a routerLink="/mes-evenements" (click)="closeMenu()">Mes événements</a>
+        <a routerLink="/mes-evenements" routerLinkActive="is-active" (click)="closeMenu()">Mes événements</a>
       }
       <a routerLink="/" fragment="newsletter" (click)="closeMenu()">À propos</a>
     </nav>

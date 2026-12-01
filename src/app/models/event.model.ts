@@ -25,6 +25,17 @@ export interface StandOption {
   available: number;
 }
 
+export interface EventReview {
+  id: string;
+  author: string;
+  rating: number;
+  comment: string;
+  dateLabel: string;
+  photoUrl?: string;
+  photoAlt?: string;
+  isDemo: boolean;
+}
+
 export interface PopUpEvent {
   id: string;
   title: string;
@@ -34,14 +45,18 @@ export interface PopUpEvent {
   location: string;
   coordinates: EventCoordinates;
   date: string;
+  dateIso?: string;
   time: string;
   image: string;
   imageAlt: string;
   description: string;
   createdBy?: string;
   ticketPriceCents?: number | null;
+  capacity?: number;
+  initialRegistered?: number;
   standOptions?: StandOption[];
   occupiedSlots?: string[];
+  reviews?: EventReview[];
 }
 
 export const EVENT_CATEGORY_LABELS: Record<EventCategory, string> = {

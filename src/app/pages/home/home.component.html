@@ -1,10 +1,8 @@
 <div class="page" id="top">
-  <div class="announcement">Prototype visuel · Des événements qui font du bien</div>
-
   <app-site-header (accountRequested)="openAccount()" />
 
   <main>
-    <app-hero-section (organizerRequested)="openOrganizer()" />
+    <app-hero-section (featuredEventRequested)="openFeaturedEvent()" />
 
     @if (eventStore.loadError(); as error) {
       <p class="event-load-error" role="alert">{{ error }}</p>
