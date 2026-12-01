@@ -1,0 +1,155 @@
+<main class="organizer-page">
+  <header class="organizer-header">
+    <a class="organizer-logo" routerLink="/" aria-label="Retour à l'accueil">
+      <span class="organizer-logo__mark" aria-hidden="true">⌣</span>
+      <span>POP UP</span>
+    </a>
+
+    <a class="organizer-back" routerLink="/">
+      <span aria-hidden="true">←</span> Retour à l’accueil
+    </a>
+    @if (auth.user()) {
+      <a class="organizer-back" routerLink="/mes-evenements">Mes événements</a>
+    }
+  </header>
+
+  <section class="organizer-hero">
+    <div>
+      <span class="organizer-eyebrow">Pour les organisateur·ices</span>
+      <h1>Donne une vraie scène à <em>ton idée.</em></h1>
+      <p>
+        Présente ton événement et fais découvrir ton univers à une communauté qui aime les belles initiatives.
+      </p>
+    </div>
+
+    <div class="organizer-stepper" aria-label="Publication d’un événement">
+      <span class="is-active"><b>01</b> Informations</span>
+      <i></i>
+      <span><b>02</b> Publication</span>
+    </div>
+  </section>
+
+  <section class="organizer-content" aria-labelledby="organizer-form-title">
+    <div class="organizer-form-card">
+      @if (!created()) {
+        <div class="form-card-heading">
+          <span class="organizer-eyebrow">Créer un événement</span>
+          <h2 id="organizer-form-title">Parle-nous de ton événement.</h2>
+          <p>Renseigne les détails qui seront présentés aux visiteurs.</p>
+        </div>
+
+        <form class="organizer-form" (ngSubmit)="createEvent(organizerForm)" #organizerForm="ngForm">
+          <div class="form-field form-field--wide">
+            <label for="event-title">Nom de l’événement</label>
+            <input id="event-title" name="eventTitle" type="text" placeholder="Ex. Le grand dressing de Lila" required [(ngModel)]="draft.title" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="organizer-name">Ton nom ou ta marque</label>
+              <input id="organizer-name" name="organizerName" type="text" placeholder="Ex. Lila Studio" required [(ngModel)]="draft.organizerName" />
+            </div>
+            <div class="form-field">
+              <label for="event-category">Univers</label>
+              <select id="event-category" name="category" required [(ngModel)]="draft.category">
+                <option value="" disabled>Choisir un univers</option>
+                <option value="matcha">Matcha &amp; food</option>
+                <option value="mode">Mode &amp; créatrices</option>
+                <option value="beaute">Beauté &amp; bien-être</option>
+                <option value="seconde-main">Seconde main</option>
+                <option value="autre">Autre</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="event-city">Ville</label>
+              <select id="event-city" name="city" required [(ngModel)]="draft.city">
+                <option value="" disabled>Choisir une ville</option>
+                @for (city of cities; track city) {
+                  <option [value]="city">{{ city }}</option>
+                }
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="event-location">Lieu envisagé</label>
+              <input id="event-location" name="location" type="text" placeholder="Ex. Le Marais" required [(ngModel)]="draft.location" />
+            </div>
+          </div>
+
+          <div class="form-row form-row--dates">
+            <div class="form-field">
+              <label for="event-date">Date souhaitée</label>
+              <input id="event-date" name="date" type="date" min="2026-12-05" required [(ngModel)]="draft.date" />
+            </div>
+            <div class="form-field">
+              <label for="event-time">Horaire</label>
+              <input id="event-time" name="time" type="text" placeholder="Ex. 11h — 19h" required [(ngModel)]="draft.time" />
+            </div>
+          </div>
+
+          <div class="form-field form-field--wide">
+            <label for="event-description">Raconte-nous ton idée</label>
+            <textarea id="event-description" name="description" rows="4" placeholder="Quelle expérience veux-tu faire vivre ?" required [(ngModel)]="draft.description"></textarea>
+          </div>
+
+          <div class="form-field form-field--wide">
+            <label for="event-price">Prix du billet visiteur (€)</label>
+            <input id="event-price" name="ticketPrice" type="number" min="0" max="10" step="0.01" required [(ngModel)]="draft.ticketPrice" />
+            <small>0 € pour un événement gratuit. Billet payant limité à 10 € maximum (mode test à partir de 0,50 €).</small>
+          </div>
+
+          <div class="stand-choice">
+            <div>
+              <span class="stand-choice__eyebrow">Publication immédiate</span>
+              <strong>Ton événement sera ajouté à la liste.</strong>
+              <p>Un repère approximatif au centre de la ville sera affiché sur la carte.</p>
+            </div>
+            <span class="stand-choice__arrow" aria-hidden="true">↗</span>
+          </div>
+
+          @if (organizerForm.submitted && organizerForm.invalid) {
+            <p class="form-error" role="alert">Complète les champs obligatoires pour continuer.</p>
+          }
+
+          @if (!auth.user()) {
+            <p class="form-error" role="status">
+              Connecte-toi avant de publier.
+              <a routerLink="/auth">Connexion / inscription</a>
+            </p>
+          }
+
+          @if (errorMessage(); as error) {
+            <p class="form-error" role="alert">{{ error }}</p>
+          }
+
+          <button class="form-submit" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Publication en cours…' : 'Publier l’événement' }} <span aria-hidden="true">↗</span>
+          </button>
+        </form>
+      } @else {
+        <div class="organizer-success" role="status">
+          <span class="success-icon" aria-hidden="true">✦</span>
+          <span class="organizer-eyebrow">C’est noté</span>
+          <h2>Ton événement a bien été publié.</h2>
+          <p>
+            Il est maintenant enregistré et visible dans la liste des événements.
+          </p>
+          <a class="form-submit" routerLink="/participant">Voir les événements <span aria-hidden="true">↗</span></a>
+        </div>
+      }
+    </div>
+
+    <aside class="organizer-aside">
+      <div class="aside-art" aria-hidden="true"><span>POP<br />UP</span></div>
+      <span class="organizer-eyebrow">Pourquoi POP UP ?</span>
+      <h2>Un événement, mais surtout <em>un moment.</em></h2>
+      <ul>
+        <li><span>✦</span> Une audience curieuse et locale</li>
+        <li><span>♡</span> Un espace pensé pour ton univers</li>
+        <li><span>↗</span> Un accompagnement de l’idée au jour J</li>
+      </ul>
+    </aside>
+  </section>
+</main>

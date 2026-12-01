@@ -1,0 +1,50 @@
+<article class="event-card">
+  <div class="event-image">
+    <img [src]="event.image" [alt]="event.imageAlt" loading="lazy" />
+    <span class="event-tag">{{ event.type }}</span>
+    <span class="event-price-badge" [class.is-paid]="(event.ticketPriceCents ?? 0) > 0">
+      {{ formatEntryPrice(event.ticketPriceCents) }}
+    </span>
+    <button
+      class="event-save"
+      type="button"
+      [class.is-saved]="saved"
+      [attr.aria-label]="saved ? 'Événement enregistré' : 'Enregistrer l’événement'"
+      (click)="toggleSaved($event)"
+    >
+      {{ saved ? '♥' : '♡' }}
+    </button>
+  </div>
+
+  <div class="event-content">
+    <div class="event-title-row">
+      <h3>{{ event.title }}</h3>
+      <span class="event-arrow" aria-hidden="true">↗</span>
+    </div>
+    <div class="event-meta">
+      <span>⌖ {{ event.city }}</span>
+      <span>◷ {{ event.date }} · {{ event.time }}</span>
+    </div>
+
+    <div class="event-badges">
+      @if (participation.isFull(event)) {
+        <span class="badge badge--full">Complet · Liste d’attente</span>
+      } @else {
+        <span class="badge badge--spots">{{ participation.getRemainingSpots(event) }} places restantes</span>
+      }
+
+      @if (lowestStandPrice(event); as standMin) {
+        <span class="badge badge--stand">Stands dès {{ standMin }} €</span>
+      }
+
+      @if (averageRating(event); as avg) {
+        <span class="badge badge--rating">★ {{ avg }}/5 ({{ event.reviews?.length }})</span>
+      }
+    </div>
+
+    <button class="card-action" type="button" (click)="selected.emit(event)">
+      <span>{{ participation.isFull(event) ? 'Rejoindre la liste d’attente' : 'Voir & s’inscrire' }}</span>
+      <span aria-hidden="true">→</span>
+    </button>
+  </div>
+</article>

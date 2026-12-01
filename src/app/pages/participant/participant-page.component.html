@@ -1,0 +1,98 @@
+<div class="participant-page">
+  <app-site-header />
+
+  <main>
+    <section class="participant-events container" id="participant-events" aria-labelledby="participant-events-title">
+      <div class="participant-top-bar">
+        <a class="participant-back" routerLink="/"><span aria-hidden="true">←</span> Retour à l’accueil</a>
+        <a class="text-button" routerLink="/map">Voir la carte <span aria-hidden="true">↗</span></a>
+      </div>
+
+      @if (eventStore.loadError(); as error) {
+        <p class="event-load-error" role="alert">{{ error }}</p>
+      }
+
+      <div class="participant-section-heading">
+        <div>
+          <span class="section-kicker">Espace participants</span>
+          <h1 id="participant-events-title">Tous les événements <em>à vivre.</em></h1>
+        </div>
+        <span class="participant-count">{{ filteredEvents().length }} événements disponibles</span>
+      </div>
+
+      <div class="participant-filters" aria-label="Filtrer les événements">
+        <div class="filter-group" role="group" aria-label="Filtrer par univers">
+          @for (cat of categoryOptions; track cat.value) {
+            <button
+              class="filter-pill"
+              type="button"
+              [class.is-active]="categoryFilter() === cat.value"
+              (click)="categoryFilter.set(cat.value)"
+            >
+              {{ cat.label }}
+            </button>
+          }
+        </div>
+
+        <div class="filter-group filter-group--secondary">
+          <button
+            class="filter-pill"
+            type="button"
+            [class.is-active]="priceFilter() === 'all'"
+            (click)="priceFilter.set('all')"
+          >
+            Tous tarifs
+          </button>
+          <button
+            class="filter-pill"
+            type="button"
+            [class.is-active]="priceFilter() === 'free'"
+            (click)="priceFilter.set('free')"
+          >
+            Gratuits
+          </button>
+          <button
+            class="filter-pill"
+            type="button"
+            [class.is-active]="priceFilter() === 'paid'"
+            (click)="priceFilter.set('paid')"
+          >
+            Payants (≤ 10 €)
+          </button>
+          <button
+            class="filter-pill"
+            type="button"
+            [class.is-active]="availabilityFilter() === 'available'"
+            (click)="availabilityFilter.set(availabilityFilter() === 'available' ? 'all' : 'available')"
+          >
+            Places disponibles
+          </button>
+          <button
+            class="filter-pill"
+            type="button"
+            [class.is-active]="availabilityFilter() === 'waitlist'"
+            (click)="availabilityFilter.set(availabilityFilter() === 'waitlist' ? 'all' : 'waitlist')"
+          >
+            Complet · Liste d’attente
+          </button>
+        </div>
+      </div>
+
+      <div class="participant-grid">
+        @for (event of filteredEvents(); track event.id) {
+          <app-event-card [event]="event" (selected)="openEvent($event)" />
+        } @empty {
+          <p class="participant-empty">Aucun événement ne correspond à ces filtres pour le moment.</p>
+        }
+      </div>
+    </section>
+
+    <section class="participant-signup container">
+      <div><span class="section-kicker">Ton carnet personnel</span><h2>Ne rate pas<br /><em>la prochaine pépite.</em></h2></div>
+      <div><p>Crée ton espace pour retrouver tes inscriptions, billets et listes d’attente au même endroit.</p><a class="button button-dark" routerLink="/auth">Connexion / inscription <span aria-hidden="true">↗</span></a></div>
+    </section>
+  </main>
+
+  <app-site-footer />
+  <app-event-modal [event]="selectedEvent" (closed)="closeEvent()" />
+</div>

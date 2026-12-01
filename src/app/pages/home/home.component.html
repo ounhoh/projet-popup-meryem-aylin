@@ -1,0 +1,34 @@
+<div class="page" id="top">
+  <app-site-header (accountRequested)="openAccount()" />
+
+  <main>
+    <app-hero-section (organizerRequested)="openOrganizer()" />
+
+    @if (eventStore.loadError(); as error) {
+      <p class="event-load-error" role="alert">{{ error }}</p>
+    }
+
+    <app-event-explorer
+      [events]="events()"
+      (eventSelected)="openEvent($event)"
+    />
+
+    <app-organizer-cta (organizerRequested)="openOrganizer()" />
+
+    <app-newsletter />
+  </main>
+
+  <app-site-footer />
+
+  <app-event-modal
+    [event]="selectedEvent"
+    (closed)="closeEvent()"
+  />
+
+  <app-account-modal
+    [open]="organizerModalOpen"
+    title="Faites passer votre idée du brouillon au vrai moment."
+    description="Dans cette première version, ce formulaire est visuel. La prochaine étape pourra accueillir un vrai espace organisateur."
+    (closed)="closeOrganizer()"
+  />
+</div>

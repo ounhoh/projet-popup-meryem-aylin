@@ -1,0 +1,126 @@
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">La nouvelle sortie de votre agenda</span>
+      <h1 id="hero-title">Faites <em>popper</em> votre ville.</h1>
+      <p>
+        Des événements tendance, des rencontres qui font sourire et des idées à vivre
+        en vrai — juste à côté de chez vous.
+      </p>
+      <div class="hero-actions">
+        <a class="button button-dark" href="#evenements">Explorer les événements <span aria-hidden="true">↘</span></a>
+        <button class="button button-soft" type="button" (click)="organizerRequested.emit()">
+          J’ai une idée d’événement
+        </button>
+      </div>
+      <div class="hero-proof">
+        <div class="avatar-stack" aria-hidden="true">
+          <span class="avatar">✦</span>
+          <span class="avatar">♡</span>
+          <span class="avatar">☼</span>
+        </div>
+        <span>Des expériences locales, pensées avec amour.</span>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-canvas">
+        <svg class="hero-map-svg" viewBox="0 0 480 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Fines lignes cartographiques -->
+          <path
+            class="map-line map-line--1"
+            d="M36 92 C125 68, 198 134, 276 112 C345 92, 396 146, 448 128"
+            stroke="rgba(23, 23, 22, 0.12)"
+            stroke-width="1.25"
+          />
+          <path
+            class="map-line map-line--2"
+            d="M28 242 C110 218, 178 270, 265 232 C342 198, 404 248, 456 226"
+            stroke="rgba(47, 91, 57, 0.18)"
+            stroke-width="1.25"
+          />
+          <path
+            class="map-line map-line--3"
+            d="M118 28 C142 126, 108 214, 152 314 C174 364, 162 390, 176 404"
+            stroke="rgba(200, 105, 78, 0.18)"
+            stroke-width="1.2"
+          />
+          <path
+            class="map-line map-line--4"
+            d="M308 24 C294 128, 336 206, 292 318 C276 358, 294 388, 306 406"
+            stroke="rgba(23, 23, 22, 0.1)"
+            stroke-width="1.15"
+            stroke-dasharray="4 6"
+          />
+          <path
+            class="map-line map-line--5"
+            d="M138 118 Q232 162 298 122 T368 292"
+            stroke="rgba(47, 91, 57, 0.24)"
+            stroke-width="1.35"
+          />
+
+          <!-- Pastilles villes -->
+          <g class="city-node city-node--1">
+            <circle cx="242" cy="138" r="14" fill="rgba(201, 220, 174, 0.45)" />
+            <circle cx="242" cy="138" r="5" fill="#2f5b39" />
+          </g>
+          <g class="city-node city-node--2">
+            <circle cx="322" cy="226" r="12" fill="rgba(232, 176, 177, 0.45)" />
+            <circle cx="322" cy="226" r="4.5" fill="#c8694e" />
+          </g>
+          <g class="city-node city-node--3">
+            <circle cx="144" cy="248" r="11" fill="rgba(240, 213, 184, 0.55)" />
+            <circle cx="144" cy="248" r="4.5" fill="#2f5b39" />
+          </g>
+          <g class="city-node city-node--4">
+            <circle cx="268" cy="72" r="9" fill="rgba(201, 220, 174, 0.45)" />
+            <circle cx="268" cy="72" r="3.8" fill="#173522" />
+          </g>
+          <g class="city-node city-node--5">
+            <circle cx="352" cy="316" r="10" fill="rgba(232, 176, 177, 0.45)" />
+            <circle cx="352" cy="316" r="4" fill="#c8694e" />
+          </g>
+        </svg>
+
+        <!-- Fenêtres pop-up arrondies & étiquettes d'événements -->
+        <div class="popup-window popup-window--main">
+          <div class="popup-window__bar">
+            <span></span><span></span><span></span>
+            <small>Paris · 5 déc.</small>
+          </div>
+          <strong>Curly Mood</strong>
+          <p>Atelier &amp; routines boucles</p>
+        </div>
+
+        <div class="popup-window popup-window--secondary">
+          <div class="popup-window__bar">
+            <span></span><span></span>
+            <small>Paris · 6 déc.</small>
+          </div>
+          <strong>PAALM</strong>
+          <p>Summer Skin Club</p>
+        </div>
+
+        <div class="event-pill event-pill--1">
+          <i class="dot dot--green"></i>
+          <span>For Me · Paris</span>
+        </div>
+
+        <div class="event-pill event-pill--2">
+          <i class="dot dot--terracotta"></i>
+          <span>Joe &amp; The Juice</span>
+        </div>
+
+        <div class="event-pill event-pill--3">
+          <i class="dot dot--pink"></i>
+          <span>essence · Color Playground</span>
+        </div>
+
+        <div class="city-tag city-tag--lyon">Lyon</div>
+        <div class="city-tag city-tag--bordeaux">Bordeaux</div>
+        <div class="city-tag city-tag--marseille">Marseille</div>
+        <div class="city-tag city-tag--lille">Lille</div>
+      </div>
+    </div>
+  </div>
+</section>
