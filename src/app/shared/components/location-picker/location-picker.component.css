@@ -1,0 +1,42 @@
+.location-picker {
+  display: grid;
+  gap: 8px;
+}
+
+.location-picker__map-wrap {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #e2e8e2;
+}
+
+.location-picker__map {
+  width: 100%;
+  height: 260px;
+}
+
+.location-picker__overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  padding: 18px;
+  place-items: center;
+  background: rgba(247, 242, 235, 0.82);
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.location-picker__help,
+.location-picker__coordinates {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.location-picker__coordinates {
+  color: var(--green-deep);
+  font-weight: 700;
+}

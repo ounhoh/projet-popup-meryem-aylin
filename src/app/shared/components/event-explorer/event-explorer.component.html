@@ -49,6 +49,23 @@
       }
     </div>
 
+    @if (pastEvents.length) {
+      <section class="past-events" aria-labelledby="past-events-title">
+        <div class="past-events-heading">
+          <div>
+            <span class="section-kicker">À retrouver</span>
+            <h3 id="past-events-title">Événements passés</h3>
+          </div>
+          <p>Les moments partagés et les avis des participants restent à découvrir.</p>
+        </div>
+        <div class="event-grid">
+          @for (event of pastEvents; track trackById($index, event)) {
+            <app-event-card [event]="event" (selected)="eventSelected.emit($event)" />
+          }
+        </div>
+      </section>
+    }
+
     <div class="map-link-row">
       <a class="text-button" href="/map" target="_blank" rel="noopener">
         <span>Ouvrir la carte complète</span><span aria-hidden="true">↗</span>

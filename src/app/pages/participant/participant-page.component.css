@@ -27,6 +27,10 @@
 .filter-pill.is-active { border-color: var(--green-deep); background: var(--green-deep); color: var(--white); }
 .participant-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
 .participant-empty { grid-column: 1 / -1; padding: 36px; border: 1px dashed var(--line); border-radius: 20px; color: var(--muted); text-align: center; }
+.participant-past-events { margin-top: 54px; padding-top: 32px; border-top: 1px solid var(--line); }
+.participant-past-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.participant-past-heading h2 { margin: 8px 0 0; font-family: Georgia,serif; font-size: clamp(1.7rem,3vw,2.4rem); font-weight: 500; letter-spacing: -.05em; }
+.participant-past-heading p { max-width: 330px; margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.5; }
 .participant-signup { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-bottom: 90px; padding: 42px; border-radius: 26px; background: var(--pink); }.participant-signup h2 { margin: 13px 0 0; font-family: Georgia,serif; font-size: clamp(2.3rem,4vw,4rem); font-weight: 500; letter-spacing: -.06em; line-height: .95; }.participant-signup p { max-width: 360px; color: #655455; line-height: 1.6; }
-@media (max-width: 850px) { .participant-hero-grid { grid-template-columns: 1fr; gap: 45px; }.participant-hero-card { width: min(560px,100%); margin: auto; }.participant-steps { grid-template-columns: 1fr; }.participant-grid { grid-template-columns: repeat(2,1fr); }.participant-signup { align-items: start; flex-direction: column; } }
+@media (max-width: 850px) { .participant-hero-grid { grid-template-columns: 1fr; gap: 45px; }.participant-hero-card { width: min(560px,100%); margin: auto; }.participant-steps { grid-template-columns: 1fr; }.participant-grid { grid-template-columns: repeat(2,1fr); }.participant-past-heading { align-items: start; flex-direction: column; }.participant-signup { align-items: start; flex-direction: column; } }
 @media (max-width: 580px) { .participant-hero { padding: 38px 0 60px; }.participant-hero h1 { font-size: 3.35rem; }.participant-hero-card img { height: 300px; }.participant-grid { grid-template-columns: 1fr; }.participant-section-heading { align-items: start; flex-direction: column; }.participant-signup { padding: 28px 22px; } }

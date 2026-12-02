@@ -3,6 +3,18 @@
   <a class="back" routerLink="/">← Retour à l’accueil</a>
   <span class="section-kicker">Ton espace personnel</span>
   <h1>Mes événements</h1>
+  @if (cancellationConfirmation(); as message) {
+    <p class="cancellation-message" role="status">{{ message }}</p>
+  }
+  @if (cancellationError(); as message) {
+    <p class="cancellation-error" role="alert">{{ message }}</p>
+  }
+  @if (!cancellationSchemaAvailable()) {
+    <p class="cancellation-error" role="alert">
+      Tes événements restent accessibles, mais l’annulation des participations payées nécessite la migration
+      <code>supabase/payments.sql</code> dans Supabase.
+    </p>
+  }
   @if (!auth.ready()) {
     <p role="status">Vérification de la connexion…</p>
   } @else if (auth.user(); as user) {
@@ -27,16 +39,159 @@
       </section>
       <section aria-labelledby="participating-title">
         <h2 id="participating-title">Les événements auxquels je participe</h2>
-        <p>Seuls les paiements confirmés apparaissent ici. L’enregistrement peut prendre quelques instants.</p>
+        <p>Mes inscriptions confirmées et mes participations payées.</p>
         @if (participating().length) {
           <div class="grid">
             @for (event of participating(); track event.id) {
-              <app-event-card [event]="event" (selected)="selectedEvent.set($event)" />
+              <div class="participating-card">
+                <app-event-card [event]="event" (selected)="selectedEvent.set($event)" />
+                <p class="registration-status" role="status">{{ participationStatus(event.id) }}</p>
+                @if (!isPast(event)) {
+                  <button
+                    class="button cancel-participation-button"
+                    type="button"
+                    [disabled]="cancellingEventId() !== null || (paidIds().has(event.id) && !cancellationSchemaAvailable())"
+                    (click)="cancelParticipation(event)"
+                  >
+                    {{ cancellingEventId() === event.id ? 'Annulation…' : paidIds().has(event.id) && !cancellationSchemaAvailable() ? 'Mise à jour Supabase requise' : 'Annuler ma participation' }}
+                  </button>
+                }
+                @if (isPast(event)) {
+                  <button
+                    class="button button-green leave-review-button"
+                    type="button"
+                    (click)="openReview(event)"
+                  >
+                    {{ reviewEventId() === event.id ? 'Fermer le formulaire' : 'Laisser un avis' }}
+                  </button>
+                  @if (reviewEventId() === event.id) {
+                    <section class="leave-review-panel" [attr.aria-labelledby]="'review-form-title-' + event.id">
+                      <h3 [id]="'review-form-title-' + event.id">Ton avis sur {{ event.title }}</h3>
+                      @if (eventReviews.unavailable()[event.id]) {
+                        <p role="status">Les avis ne sont pas encore disponibles pour cet événement.</p>
+                      } @else {
+                        @switch (eventReviews.access()[event.id]) {
+                          @case ('checking') {
+                            <p role="status">Vérification de ta participation…</p>
+                          }
+                          @case ('eligible') {
+                            <form (ngSubmit)="submitReview(event)">
+                              <fieldset class="review-rating-field">
+                                <legend>Ta note</legend>
+                                <div class="review-star-picker">
+                                  @for (star of reviewStars; track star) {
+                                    <button
+                                      class="review-star"
+                                      [class.is-selected]="star <= reviewRating()"
+                                      type="button"
+                                      [attr.aria-label]="'Note de ' + star + ' sur 5'"
+                                      [attr.aria-pressed]="star === reviewRating()"
+                                      (click)="reviewRating.set(star)"
+                                    >★</button>
+                                  }
+                                  <span class="review-rating-live" aria-live="polite">
+                                    {{ reviewRating() ? 'Note de ' + reviewRating() + ' sur 5' : 'Sélectionne une note' }}
+                                  </span>
+                                </div>
+                              </fieldset>
+                              <label [for]="'review-comment-' + event.id">Ton commentaire</label>
+                              <textarea
+                                [id]="'review-comment-' + event.id"
+                                [name]="'reviewComment-' + event.id"
+                                [(ngModel)]="reviewComment"
+                                rows="4"
+                                maxlength="2000"
+                                required
+                                placeholder="Raconte ton expérience…"
+                              ></textarea>
+                              @if (reviewError(); as message) {
+                                <p class="review-form-error" role="alert">{{ message }}</p>
+                              }
+                              <button
+                                class="button button-green"
+                                type="submit"
+                                [disabled]="reviewSubmitting() || reviewRating() === 0 || !reviewComment.trim()"
+                              >
+                                {{ reviewSubmitting() ? 'Publication…' : 'Publier mon avis' }}
+                              </button>
+                            </form>
+                          }
+                          @case ('already-reviewed') {
+                            <p role="status">
+                              {{ reviewConfirmation() || 'Tu as déjà publié un avis pour cet événement.' }}
+                            </p>
+                          }
+                          @case ('not-participant') {
+                            <p role="status">Vous pourrez laisser un avis après avoir participé à cet événement.</p>
+                          }
+                          @case ('error') {
+                            <p role="status">
+                              {{ eventReviews.errors()[event.id] || 'Impossible de vérifier les conditions de publication.' }}
+                            </p>
+                          }
+                          @default {
+                            <p role="status">Vérification de ta participation…</p>
+                          }
+                        }
+                      }
+                    </section>
+                  }
+                }
+              </div>
             }
           </div>
         } @else {
-          <p>Tu n’as pas encore de participation payée.</p>
+          <p>Tu n’as pas encore d’inscription confirmée ni de participation payée.</p>
           <a routerLink="/participant">Découvrir les événements →</a>
+        }
+      </section>
+      <section aria-labelledby="waitlist-title">
+        <h2 id="waitlist-title">Mes listes d’attente</h2>
+        <p>Ta position et le nombre de personnes inscrites sont calculés depuis Supabase.</p>
+        @if (waitingEntries().length) {
+          <div class="waitlist-grid">
+            @for (entry of waitingEntries(); track entry.registration.eventId) {
+              <article class="waitlist-card">
+                <img
+                  class="waitlist-card__image"
+                  [src]="entry.event.image"
+                  [alt]="entry.event.imageAlt"
+                  loading="lazy"
+                />
+                <div class="waitlist-card__body">
+                  <span class="waitlist-status">En liste d’attente</span>
+                  <h3>{{ entry.event.title }}</h3>
+                  <p class="waitlist-meta">{{ entry.event.city }} · {{ entry.event.date }}</p>
+                  <p class="waitlist-rank">
+                    Vous êtes actuellement {{ rankLabel(entry.registration.rank) }} sur la liste d’attente.
+                  </p>
+                  <p class="waitlist-total">
+                    {{ entry.registration.totalWaiting }}
+                    personne{{ entry.registration.totalWaiting === 1 ? '' : 's' }} au total sur la liste.
+                  </p>
+                  <button
+                    class="button button-green"
+                    type="button"
+                    (click)="selectedEvent.set(entry.event)"
+                  >
+                    Voir l’événement
+                  </button>
+                  @if (!isPast(entry.event)) {
+                    <button
+                      class="button cancel-participation-button"
+                      type="button"
+                      [disabled]="cancellingEventId() !== null"
+                      (click)="cancelParticipation(entry.event)"
+                    >
+                      {{ cancellingEventId() === entry.event.id ? 'Annulation…' : 'Quitter la liste d’attente' }}
+                    </button>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <p>Tu n’es actuellement sur aucune liste d’attente.</p>
         }
       </section>
       <button class="refresh" type="button" (click)="load(user.id)">Actualiser mes événements</button>
@@ -46,4 +201,8 @@
     <a class="button button-green" routerLink="/auth">Connexion / inscription</a>
   }
 </main>
-<app-event-modal [event]="selectedEvent()" (closed)="selectedEvent.set(null)" />
+<app-event-modal
+  [event]="selectedEvent()"
+  (closed)="closeEventModal()"
+  (registrationUpdated)="refreshForCurrentUser()"
+/>

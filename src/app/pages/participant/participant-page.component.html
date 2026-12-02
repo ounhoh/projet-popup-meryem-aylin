@@ -17,7 +17,7 @@
           <span class="section-kicker">Espace participants</span>
           <h1 id="participant-events-title">Tous les événements <em>à vivre.</em></h1>
         </div>
-        <span class="participant-count">{{ filteredEvents().length }} événements disponibles</span>
+        <span class="participant-count">{{ filteredEvents().length }} événements à venir</span>
       </div>
 
       <div class="participant-filters" aria-label="Filtrer les événements">
@@ -85,6 +85,23 @@
           <p class="participant-empty">Aucun événement ne correspond à ces filtres pour le moment.</p>
         }
       </div>
+
+      @if (pastEvents().length) {
+        <section class="participant-past-events" aria-labelledby="participant-past-events-title">
+          <div class="participant-past-heading">
+            <div>
+              <span class="section-kicker">Souvenirs & retours</span>
+              <h2 id="participant-past-events-title">Événements passés</h2>
+            </div>
+            <p>Retrouve les événements et les avis laissés par leurs participants.</p>
+          </div>
+          <div class="participant-grid">
+            @for (event of pastEvents(); track event.id) {
+              <app-event-card [event]="event" (selected)="openEvent($event)" />
+            }
+          </div>
+        </section>
+      }
     </section>
 
     <section class="participant-signup container">

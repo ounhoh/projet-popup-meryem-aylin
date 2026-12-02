@@ -51,7 +51,7 @@
             </div>
             <div class="form-field">
               <label for="event-category">Univers</label>
-              <select id="event-category" name="category" required [(ngModel)]="draft.category">
+              <select id="event-category" name="category" required [ngModel]="draft.category" (ngModelChange)="onCategoryChanged($event)">
                 <option value="" disabled>Choisir un univers</option>
                 <option value="matcha">Matcha &amp; food</option>
                 <option value="mode">Mode &amp; créatrices</option>
@@ -65,7 +65,7 @@
           <div class="form-row">
             <div class="form-field">
               <label for="event-city">Ville</label>
-              <select id="event-city" name="city" required [(ngModel)]="draft.city">
+              <select id="event-city" name="city" required [ngModel]="draft.city" (ngModelChange)="onCityChanged($event)">
                 <option value="" disabled>Choisir une ville</option>
                 @for (city of cities; track city) {
                   <option [value]="city">{{ city }}</option>
@@ -76,6 +76,15 @@
               <label for="event-location">Lieu envisagé</label>
               <input id="event-location" name="location" type="text" placeholder="Ex. Le Marais" required [(ngModel)]="draft.location" />
             </div>
+          </div>
+
+          <div class="form-field form-field--wide">
+            <label>Emplacement sur la carte</label>
+            <app-location-picker
+              [city]="draft.city"
+              [selectedCoordinates]="draft.coordinates"
+              (coordinatesSelected)="draft.coordinates = $event"
+            />
           </div>
 
           <div class="form-row form-row--dates">
@@ -104,10 +113,24 @@
             <div>
               <span class="stand-choice__eyebrow">Publication immédiate</span>
               <strong>Ton événement sera ajouté à la liste.</strong>
-              <p>Un repère approximatif au centre de la ville sera affiché sur la carte.</p>
+              <p>Le repère affiché correspond au quartier choisi sur la carte.</p>
             </div>
             <span class="stand-choice__arrow" aria-hidden="true">↗</span>
           </div>
+
+          @if (canOfferStands()) {
+            <label class="stand-rental-toggle">
+              <input
+                type="checkbox"
+                name="standRentalEnabled"
+                [(ngModel)]="draft.standRentalEnabled"
+              />
+              <span>
+                <strong>Proposer la location de stands</strong>
+                <small>À activer uniquement si des vêtements ou objets seront vendus.</small>
+              </span>
+            </label>
+          }
 
           @if (organizerForm.submitted && organizerForm.invalid) {
             <p class="form-error" role="alert">Complète les champs obligatoires pour continuer.</p>

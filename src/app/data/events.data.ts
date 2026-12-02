@@ -1,4 +1,4 @@
-import { PopUpEvent } from '../models/event.model';
+import { isCoherentEventLocation, PopUpEvent } from '../models/event.model';
 
 const premiumStands = [
   { label: 'Corner premium', size: '6 m²', price: 95, total: 4, available: 2 },
@@ -14,7 +14,7 @@ const archiveStands = [
   { label: 'Petite table', size: '1 m²', price: 20, total: 10, available: 4 }
 ];
 
-const regularStands = [
+export const STANDARD_STAND_OPTIONS = [
   { label: 'Stand duo', size: '3 m²', price: 45, total: 6, available: 4 },
   { label: 'Stand classique', size: '2 m²', price: 30, total: 12, available: 8 },
   { label: 'Petite table', size: '1 m²', price: 18, total: 8, available: 6 }
@@ -41,38 +41,9 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     ticketPriceCents: 0,
     capacity: 40,
     initialRegistered: 34,
-    standOptions: regularStands,
+    standOptions: STANDARD_STAND_OPTIONS,
     occupiedSlots: ['11:00'],
-    reviews: [
-      {
-        id: 'cm-1',
-        author: 'Inès M.',
-        rating: 5,
-        comment: 'Diagnostic boucles super bienveillant et conseils faciles à appliquer dès le lendemain.',
-        dateLabel: 'Édition précédente',
-        photoUrl: image('photo-1522337360788-8b13dee7a37e'),
-        photoAlt: 'Ambiance atelier beauté et coiffure',
-        isDemo: true
-      },
-      {
-        id: 'cm-2',
-        author: 'Camille_B',
-        rating: 5,
-        comment: 'Ambiance chaleureuse, j’ai adoré tester les textures et échanger avec d’autres participantes.',
-        dateLabel: 'Édition précédente',
-        isDemo: true
-      },
-      {
-        id: 'cm-3',
-        author: 'Sonia K.',
-        rating: 4,
-        comment: 'Très belle sélection de soins, un peu d’attente au bar à coiffage mais équipe adorable.',
-        dateLabel: 'Édition précédente',
-        photoUrl: image('photo-1596462502278-27bfdc403348'),
-        photoAlt: 'Produits capillaires et soins présentés sur table',
-        isDemo: true
-      }
-    ]
+    standRentalEnabled: false
   },
   {
     id: 'paalm-paris',
@@ -89,39 +60,13 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     imageAlt: 'Logo PAALM Sunkissed Cosmetics',
     description:
       'Un pop-up solaire autour des soins corps, des textures plaisir et de la routine glow.',
+    paymentEventId: '33333333-3333-4333-8333-333333333101',
     ticketPriceCents: 800,
     capacity: 45,
     initialRegistered: 37,
     standOptions: premiumStands,
+    standRentalEnabled: false,
     occupiedSlots: ['12:00', '16:00'],
-    reviews: [
-      {
-        id: 'pa-1',
-        author: 'Léa R.',
-        rating: 5,
-        comment: 'Le corner glow était sublime et l’entrée à 8 € valait largement les ateliers proposés.',
-        dateLabel: 'Édition précédente',
-        photoUrl: image('photo-1571781926291-c477ebfd024b'),
-        photoAlt: 'Soin corps et accessoires beauté',
-        isDemo: true
-      },
-      {
-        id: 'pa-2',
-        author: 'Chloé_Paris',
-        rating: 5,
-        comment: 'Parfums solaires incroyables et super accueil dès l’arrivée.',
-        dateLabel: 'Édition précédente',
-        isDemo: true
-      },
-      {
-        id: 'pa-3',
-        author: 'Maya T.',
-        rating: 4,
-        comment: 'Très joli lieu lumineux, j’ai découvert trois marques coup de cœur sur les stands.',
-        dateLabel: 'Édition précédente',
-        isDemo: true
-      }
-    ]
   },
   {
     id: 'forme-paris',
@@ -141,7 +86,8 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     ticketPriceCents: 0,
     capacity: 35,
     initialRegistered: 28,
-    standOptions: regularStands,
+    standOptions: STANDARD_STAND_OPTIONS,
+    standRentalEnabled: false,
     occupiedSlots: ['18:30']
   },
   {
@@ -162,36 +108,9 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     ticketPriceCents: 0,
     capacity: 50,
     initialRegistered: 50,
-    standOptions: regularStands,
+    standOptions: STANDARD_STAND_OPTIONS,
+    standRentalEnabled: false,
     occupiedSlots: ['11:00', '13:00'],
-    reviews: [
-      {
-        id: 'jj-1',
-        author: 'Nora L.',
-        rating: 5,
-        comment: 'Super énergie le dimanche matin, playlist parfaite et rencontres hyper naturelles.',
-        dateLabel: 'Édition précédente',
-        photoUrl: image('photo-1529156069898-49953e39b3ac'),
-        photoAlt: 'Participantes autour d’une table conviviale',
-        isDemo: true
-      },
-      {
-        id: 'jj-2',
-        author: 'Ambre_V',
-        rating: 5,
-        comment: 'Les jus verts et les matcha latte étaient délicieux, on ne voit pas le temps passer.',
-        dateLabel: 'Édition précédente',
-        isDemo: true
-      },
-      {
-        id: 'jj-3',
-        author: 'Clara D.',
-        rating: 4,
-        comment: 'Victime de son succès : pensez à réserver tôt ou à rejoindre la liste d’attente !',
-        dateLabel: 'Édition précédente',
-        isDemo: true
-      }
-    ]
   },
   {
     id: 'essence-beauty-paris',
@@ -212,6 +131,7 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     capacity: 60,
     initialRegistered: 51,
     standOptions: premiumStands,
+    standRentalEnabled: false,
     occupiedSlots: ['12:00', '14:00']
   },
   {
@@ -233,6 +153,7 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     capacity: 80,
     initialRegistered: 80,
     standOptions: archiveStands,
+    standRentalEnabled: true,
     occupiedSlots: ['10:00', '14:00']
   },
   {
@@ -253,7 +174,8 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     ticketPriceCents: 0,
     capacity: 45,
     initialRegistered: 31,
-    standOptions: regularStands,
+    standOptions: STANDARD_STAND_OPTIONS,
+    standRentalEnabled: true,
     occupiedSlots: ['13:00']
   },
   {
@@ -294,6 +216,7 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     capacity: 120,
     initialRegistered: 98,
     standOptions: premiumStands,
+    standRentalEnabled: true,
     occupiedSlots: ['09:30', '11:30']
   },
   {
@@ -333,7 +256,8 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     ticketPriceCents: 0,
     capacity: 40,
     initialRegistered: 29,
-    standOptions: regularStands,
+    standOptions: STANDARD_STAND_OPTIONS,
+    standRentalEnabled: false,
     occupiedSlots: ['18:30']
   },
   {
@@ -355,6 +279,7 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     capacity: 55,
     initialRegistered: 42,
     standOptions: premiumStands,
+    standRentalEnabled: true,
     occupiedSlots: ['11:00']
   },
   {
@@ -376,6 +301,7 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     capacity: 75,
     initialRegistered: 58,
     standOptions: premiumStands,
+    standRentalEnabled: true,
     occupiedSlots: ['10:00', '12:00']
   },
   {
@@ -395,7 +321,9 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
       'Un dressing de créatrice, des pièces choisies avec soin et une après-midi pour chiner, discuter et repartir avec un coup de cœur.',
     ticketPriceCents: 0,
     capacity: 40,
-    initialRegistered: 27
+    initialRegistered: 27,
+    standOptions: STANDARD_STAND_OPTIONS,
+    standRentalEnabled: true
   },
   {
     id: 'lille-matcha',
@@ -415,7 +343,8 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     ticketPriceCents: 0,
     capacity: 35,
     initialRegistered: 21,
-    standOptions: regularStands,
+    standOptions: STANDARD_STAND_OPTIONS,
+    standRentalEnabled: false,
     occupiedSlots: ['11:30']
   },
   {
@@ -436,7 +365,8 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     ticketPriceCents: 0,
     capacity: 35,
     initialRegistered: 24,
-    standOptions: regularStands,
+    standOptions: STANDARD_STAND_OPTIONS,
+    standRentalEnabled: false,
     occupiedSlots: ['18:00']
   },
   {
@@ -458,6 +388,7 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     capacity: 65,
     initialRegistered: 49,
     standOptions: premiumStands,
+    standRentalEnabled: true,
     occupiedSlots: ['16:00', '18:00']
   },
   {
@@ -479,6 +410,7 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     capacity: 40,
     initialRegistered: 33,
     standOptions: premiumStands,
+    standRentalEnabled: true,
     occupiedSlots: ['18:00', '20:00']
   },
   {
@@ -499,7 +431,8 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     ticketPriceCents: 0,
     capacity: 50,
     initialRegistered: 32,
-    standOptions: regularStands,
+    standOptions: STANDARD_STAND_OPTIONS,
+    standRentalEnabled: true,
     occupiedSlots: ['09:30']
   },
   {
@@ -521,6 +454,7 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     capacity: 70,
     initialRegistered: 52,
     standOptions: premiumStands,
+    standRentalEnabled: true,
     occupiedSlots: ['12:00', '14:00']
   },
   {
@@ -542,6 +476,7 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     capacity: 90,
     initialRegistered: 68,
     standOptions: premiumStands,
+    standRentalEnabled: true,
     occupiedSlots: ['10:00', '12:00']
   },
   {
@@ -582,6 +517,7 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     capacity: 100,
     initialRegistered: 79,
     standOptions: premiumStands,
+    standRentalEnabled: true,
     occupiedSlots: ['10:00', '12:00', '14:00']
   },
   {
@@ -623,3 +559,9 @@ export const POP_UP_EVENTS: PopUpEvent[] = [
     initialRegistered: 19
   }
 ];
+
+for (const event of POP_UP_EVENTS) {
+  if (!isCoherentEventLocation(event.city, event.location, event.coordinates)) {
+    throw new Error(`L’emplacement de démonstration « ${event.title} » n’est pas cohérent avec sa ville.`);
+  }
+}

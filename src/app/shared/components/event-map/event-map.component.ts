@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import * as L from 'leaflet';
 
-import { EVENT_CITY_COORDINATES, EventCity, PopUpEvent } from '../../../models/event.model';
+import { PopUpEvent } from '../../../models/event.model';
 
 const FRANCE_CENTER: L.LatLngExpression = [46.6, 2.4];
 
@@ -89,25 +89,13 @@ export class EventMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       return;
     }
 
-    const groups = new Map<string, PopUpEvent[]>();
-    for (const event of this.events) {
-      const key = event.city;
-      const group = groups.get(key);
-      if (group) {
-        group.push(event);
-      } else {
-        groups.set(key, [event]);
-      }
-    }
-
     const boundsPoints: [number, number][] = [];
+    const markerLocations = this.getMarkerLocations(this.events);
 
-    for (const [city, group] of groups.entries()) {
-      const cityCoords = EVENT_CITY_COORDINATES[city as EventCity] ?? group[0].coordinates;
-      boundsPoints.push([cityCoords.lat, cityCoords.lng]);
-
+    for (const { event, coordinates } of markerLocations) {
+      boundsPoints.push([coordinates.lat, coordinates.lng]);
       const marker = L.circleMarker(
-        [cityCoords.lat, cityCoords.lng],
+        [coordinates.lat, coordinates.lng],
         {
           radius: 10,
           color: '#fffdf9',
@@ -118,7 +106,7 @@ export class EventMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       );
 
       const tooltip = document.createElement('span');
-      tooltip.textContent = `${city} · ${group.length} événement${group.length > 1 ? 's' : ''}`;
+      tooltip.textContent = `${event.title} · ${event.city}`;
       marker.bindTooltip(tooltip, {
         direction: 'top',
         offset: L.point(0, -8),
@@ -128,31 +116,29 @@ export class EventMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       const content = document.createElement('div');
       content.className = 'map-event-group';
       const heading = document.createElement('strong');
-      heading.textContent = `${city} — ${group.length} événement${group.length > 1 ? 's' : ''} prévu${group.length > 1 ? 's' : ''}`;
-      content.appendChild(heading);
-
-      for (const groupedEvent of group) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = `${groupedEvent.title} — ${groupedEvent.date} · ${groupedEvent.time}`;
-        button.addEventListener('click', () => {
-          marker.closePopup();
-          this.eventSelected.emit(groupedEvent);
-        });
-        content.appendChild(button);
-      }
+      heading.textContent = event.title;
+      const location = document.createElement('span');
+      location.textContent = `${event.location} · ${event.date} · ${event.time}`;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Voir les informations';
+      button.addEventListener('click', () => {
+        marker.closePopup();
+        this.eventSelected.emit(event);
+      });
+      content.append(heading, location, button);
 
       marker.bindPopup(content, { maxHeight: 260 });
-      marker.on('mouseover', () => marker.openPopup());
+      marker.on('click', () => this.eventSelected.emit(event));
       marker.addTo(this.map);
       this.markers.push(marker);
     }
 
     const bounds = L.latLngBounds(boundsPoints);
 
-    if (this.events.length === 1) {
+    if (markerLocations.length === 1) {
       this.map.setView(
-        [this.events[0].coordinates.lat, this.events[0].coordinates.lng],
+        [markerLocations[0].coordinates.lat, markerLocations[0].coordinates.lng],
         12
       );
     } else {
@@ -160,6 +146,53 @@ export class EventMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     }
 
     window.setTimeout(() => this.map?.invalidateSize(), 0);
+  }
+
+  private getMarkerLocations(events: PopUpEvent[]): Array<{ event: PopUpEvent; coordinates: { lat: number; lng: number } }> {
+    const clusters: PopUpEvent[][] = [];
+    for (const event of events) {
+      const cluster = clusters.find((items) =>
+        items.some((item) => this.distanceBetween(item.coordinates, event.coordinates) < 35)
+      );
+      if (cluster) {
+        cluster.push(event);
+      } else {
+        clusters.push([event]);
+      }
+    }
+
+    return clusters.flatMap((cluster) =>
+      cluster.map((event, index) => {
+        if (cluster.length === 1) {
+          return { event, coordinates: event.coordinates };
+        }
+
+        const radiusMeters = 35 + cluster.length * 5;
+        const angle = (2 * Math.PI * index) / cluster.length;
+        const latitudeOffset = (radiusMeters * Math.cos(angle)) / 111_320;
+        const longitudeOffset =
+          (radiusMeters * Math.sin(angle)) /
+          (111_320 * Math.cos((event.coordinates.lat * Math.PI) / 180));
+
+        return {
+          event,
+          coordinates: {
+            lat: event.coordinates.lat + latitudeOffset,
+            lng: event.coordinates.lng + longitudeOffset
+          }
+        };
+      })
+    );
+  }
+
+  private distanceBetween(
+    first: { lat: number; lng: number },
+    second: { lat: number; lng: number }
+  ): number {
+    const meanLatitude = ((first.lat + second.lat) / 2) * (Math.PI / 180);
+    const latitudeDistance = (first.lat - second.lat) * 111_320;
+    const longitudeDistance = (first.lng - second.lng) * 111_320 * Math.cos(meanLatitude);
+    return Math.hypot(latitudeDistance, longitudeDistance);
   }
 
   private clearMarkers(): void {

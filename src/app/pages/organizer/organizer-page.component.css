@@ -266,6 +266,39 @@
   font-size: 1.35rem;
 }
 
+.stand-rental-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 18px;
+  border: 1px solid rgba(47, 91, 57, 0.15);
+  border-radius: 16px;
+  background: rgba(201, 220, 174, 0.2);
+  cursor: pointer;
+}
+
+.stand-rental-toggle input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--green);
+}
+
+.stand-rental-toggle strong,
+.stand-rental-toggle small {
+  display: block;
+}
+
+.stand-rental-toggle strong {
+  font-size: 0.86rem;
+}
+
+.stand-rental-toggle small {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
 .form-error {
   margin: -3px 0 0;
   color: var(--terracotta);

@@ -1,0 +1,16 @@
+<div class="location-picker">
+  <div class="location-picker__map-wrap">
+    <div #mapContainer class="location-picker__map" aria-label="Carte de choix du quartier de l’événement"></div>
+    @if (!city) {
+      <div class="location-picker__overlay">Choisis une ville avant de placer le repère.</div>
+    }
+  </div>
+  <p class="location-picker__help">Clique sur le quartier où aura lieu l’événement.</p>
+  @if (selectedCoordinates; as coordinates) {
+    <p class="location-picker__coordinates" role="status">
+      Repère choisi : {{ coordinates.lat }}, {{ coordinates.lng }}
+    </p>
+  } @else {
+    <p class="location-picker__coordinates" role="status">Aucun repère choisi.</p>
+  }
+</div>

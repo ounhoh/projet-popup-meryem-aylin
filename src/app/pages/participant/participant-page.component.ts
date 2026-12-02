@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import {
   EVENT_CATEGORY_LABELS,
   EventCategory,
+  isEventInPast,
   PopUpEvent
 } from '../../models/event.model';
 import { EventsService } from '../../services/events.service';
@@ -49,6 +50,9 @@ export class ParticipantPageComponent {
     const availability = this.availabilityFilter();
 
     return this.events().filter((event) => {
+      if (isEventInPast(event.dateIso)) {
+        return false;
+      }
       if (category !== 'all' && event.category !== category) {
         return false;
       }
@@ -69,6 +73,10 @@ export class ParticipantPageComponent {
       return true;
     });
   });
+
+  readonly pastEvents = computed(() =>
+    this.events().filter((event) => isEventInPast(event.dateIso))
+  );
 
   selectedEvent: PopUpEvent | null = null;
 

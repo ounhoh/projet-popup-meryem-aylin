@@ -2,9 +2,16 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormsModule, NgForm } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { EVENT_CITIES, EventCategory, EventCity } from '../../models/event.model';
+import {
+  EVENT_CITIES,
+  EventCategory,
+  EventCity,
+  EventCoordinates,
+  supportsStandRentalCategory
+} from '../../models/event.model';
 import { AuthService } from '../../services/auth.service';
 import { EventsService } from '../../services/events.service';
+import { LocationPickerComponent } from '../../shared/components/location-picker/location-picker.component';
 
 interface OrganizerEventDraft {
   title: string;
@@ -12,6 +19,8 @@ interface OrganizerEventDraft {
   category: EventCategory | '';
   city: EventCity | '';
   location: string;
+  coordinates: EventCoordinates | null;
+  standRentalEnabled: boolean;
   date: string;
   time: string;
   description: string;
@@ -21,7 +30,7 @@ interface OrganizerEventDraft {
 @Component({
   selector: 'app-organizer-page',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, LocationPickerComponent, RouterLink],
   templateUrl: './organizer-page.component.html',
   styleUrl: './organizer-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -36,6 +45,8 @@ export class OrganizerPageComponent {
     category: '',
     city: '',
     location: '',
+    coordinates: null,
+    standRentalEnabled: false,
     date: '',
     time: '',
     description: '',
@@ -59,13 +70,14 @@ export class OrganizerPageComponent {
     const category = this.draft.category;
     const city = this.draft.city;
     const location = this.draft.location.trim();
+    const coordinates = this.draft.coordinates;
     const date = this.draft.date;
     const time = this.draft.time.trim();
     const description = this.draft.description.trim();
     const price = this.draft.ticketPrice;
     const cents = price === null ? NaN : Math.round(price * 100);
 
-    if (!title || !organizerName || !category || !city || !location || !date || !time || !description) {
+    if (!title || !organizerName || !category || !city || !location || !coordinates || !date || !time || !description) {
       this.errorMessage.set('Complète tous les champs obligatoires avant de publier.');
       return;
     }
@@ -87,6 +99,8 @@ export class OrganizerPageComponent {
         category,
         city,
         location,
+        coordinates,
+        standRentalEnabled: this.draft.standRentalEnabled && supportsStandRentalCategory(category),
         date,
         time,
         description,
@@ -100,5 +114,21 @@ export class OrganizerPageComponent {
     } finally {
       this.saving.set(false);
     }
+  }
+
+  onCityChanged(city: EventCity | ''): void {
+    this.draft.city = city;
+    this.draft.coordinates = null;
+  }
+
+  onCategoryChanged(category: EventCategory | ''): void {
+    this.draft.category = category;
+    if (!category || !supportsStandRentalCategory(category)) {
+      this.draft.standRentalEnabled = false;
+    }
+  }
+
+  canOfferStands(): boolean {
+    return !!this.draft.category && supportsStandRentalCategory(this.draft.category);
   }
 }

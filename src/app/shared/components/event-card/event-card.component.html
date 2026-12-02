@@ -27,23 +27,52 @@
     </div>
 
     <div class="event-badges">
-      @if (participation.isFull(event)) {
+      @if (isPast(event)) {
+        <span class="badge badge--past">Événement passé</span>
+      } @else if (participation.isFull(event)) {
         <span class="badge badge--full">Complet · Liste d’attente</span>
       } @else {
         <span class="badge badge--spots">{{ participation.getRemainingSpots(event) }} places restantes</span>
       }
 
-      @if (lowestStandPrice(event); as standMin) {
+      @if (!isPast(event)) {
+        @if (lowestStandPrice(event); as standMin) {
         <span class="badge badge--stand">Stands dès {{ standMin }} €</span>
+        }
       }
 
-      @if (averageRating(event); as avg) {
-        <span class="badge badge--rating">★ {{ avg }}/5 ({{ event.reviews?.length }})</span>
-      }
     </div>
 
+    @if (isPast(event) && eventReviews.averageRating(event.id); as average) {
+      <div class="event-review-summary">
+        <div class="event-review-summary__rating">
+          <span
+            class="review-stars"
+            [attr.aria-label]="'Note moyenne de ' + average + ' sur 5'"
+          >
+            <span class="review-stars-filled">{{ averageFilledStars(event.id) }}</span>
+            <span class="review-stars-empty">{{ averageEmptyStars(event.id) }}</span>
+          </span>
+          <strong>{{ average }}/5</strong>
+          <span>{{ eventReviews.reviewsFor(event.id).length }} avis</span>
+        </div>
+        @if (eventReviews.reviewsFor(event.id)[0]; as latestReview) {
+          <p>« {{ latestReview.comment }} »</p>
+          <small>— {{ latestReview.author }}</small>
+        }
+      </div>
+    }
+
     <button class="card-action" type="button" (click)="selected.emit(event)">
-      <span>{{ participation.isFull(event) ? 'Rejoindre la liste d’attente' : 'Voir & s’inscrire' }}</span>
+      <span>
+        @if (isPast(event)) {
+          Voir les avis
+        } @else if (participation.isFull(event)) {
+          Rejoindre la liste d’attente
+        } @else {
+          Voir & s’inscrire
+        }
+      </span>
       <span aria-hidden="true">→</span>
     </button>
   </div>

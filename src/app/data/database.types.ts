@@ -6,6 +6,7 @@ export interface Database {
       events: {
         Row: {
           id: string;
+          event_key: string;
           title: string;
           organizer_name: string;
           category: EventCategory;
@@ -20,11 +21,13 @@ export interface Database {
           image_alt: string;
           description: string;
           ticket_price_cents: number | null;
-          created_by: string;
+          stand_rental_enabled: boolean;
+          created_by: string | null;
           created_at: string;
         };
         Insert: {
           id?: string;
+          event_key?: string;
           title: string;
           organizer_name: string;
           category: EventCategory;
@@ -39,10 +42,12 @@ export interface Database {
           image_alt: string;
           description: string;
           ticket_price_cents?: number | null;
-          created_by: string;
+          stand_rental_enabled?: boolean;
+          created_by: string | null;
           created_at?: string;
         };
         Update: {
+          event_key?: string;
           title?: string;
           organizer_name?: string;
           category?: EventCategory;
@@ -57,6 +62,8 @@ export interface Database {
           image_alt?: string;
           description?: string;
           ticket_price_cents?: number | null;
+          stand_rental_enabled?: boolean;
+          created_by?: string | null;
         };
         Relationships: [];
       };
@@ -75,6 +82,20 @@ export interface Database {
           user_id: string;
           amount_cents: number;
           currency: string;
+          created_at?: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
+      event_participation_cancellations: {
+        Row: {
+          event_id: string;
+          user_id: string;
+          created_at: string;
+        };
+        Insert: {
+          event_id: string;
+          user_id: string;
           created_at?: string;
         };
         Update: never;
@@ -112,7 +133,7 @@ export interface Database {
           user_id: string | null;
           exhibitor_name: string;
           exhibitor_email: string;
-          brand_name: string;
+          brand_name: string | null;
           created_at: string;
         };
         Insert: {
@@ -124,7 +145,49 @@ export interface Database {
           user_id?: string | null;
           exhibitor_name: string;
           exhibitor_email: string;
-          brand_name: string;
+          brand_name?: string | null;
+          created_at?: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
+      event_reviews: {
+        Row: {
+          id: string;
+          event_id: string;
+          user_id: string;
+          author_name: string;
+          rating: number;
+          comment: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          event_id: string;
+          user_id: string;
+          author_name: string;
+          rating: number;
+          comment: string;
+          created_at?: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
+      event_review_demos: {
+        Row: {
+          id: string;
+          event_id: string;
+          author_name: string;
+          rating: number;
+          comment: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          event_id: string;
+          author_name: string;
+          rating: number;
+          comment: string;
           created_at?: string;
         };
         Update: never;
@@ -132,7 +195,24 @@ export interface Database {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      can_review_event: {
+        Args: { p_event_id: string };
+        Returns: boolean;
+      };
+      has_reviewed_event: {
+        Args: { p_event_id: string };
+        Returns: boolean;
+      };
+      cancel_event_registration: {
+        Args: { p_event_id: string };
+        Returns: boolean;
+      };
+      cancel_paid_participation: {
+        Args: { p_event_id: string };
+        Returns: undefined;
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };

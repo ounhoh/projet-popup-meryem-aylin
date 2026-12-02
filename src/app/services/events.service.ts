@@ -2,13 +2,15 @@ import { Injectable, inject, signal } from '@angular/core';
 import { isAuthSessionMissingError } from '@supabase/supabase-js';
 
 import { Database } from '../data/database.types';
-import { POP_UP_EVENTS } from '../data/events.data';
+import { POP_UP_EVENTS, STANDARD_STAND_OPTIONS } from '../data/events.data';
 import {
   EVENT_CATEGORY_LABELS,
-  EVENT_CITY_COORDINATES,
   EventCategory,
   EventCity,
-  PopUpEvent
+  EventCoordinates,
+  PopUpEvent,
+  isCoherentEventLocation,
+  supportsStandRentalCategory
 } from '../models/event.model';
 import { SupabaseService } from './supabase.service';
 
@@ -18,6 +20,8 @@ export interface NewPopUpEvent {
   category: EventCategory;
   city: EventCity;
   location: string;
+  coordinates: EventCoordinates;
+  standRentalEnabled: boolean;
   date: string;
   time: string;
   description: string;
@@ -68,7 +72,16 @@ export class EventsService {
       throw new Error(loadError);
     }
 
-    const cityCoordinates = EVENT_CITY_COORDINATES[input.city];
+    const location = input.location.includes(' · ')
+      ? input.location.trim()
+      : `${input.city} · ${input.location.trim()}`;
+    if (!isCoherentEventLocation(input.city, location, input.coordinates)) {
+      throw new Error('Choisis un quartier et un repère situés dans la ville sélectionnée.');
+    }
+    if (input.standRentalEnabled && !supportsStandRentalCategory(input.category)) {
+      throw new Error('La location de stands est réservée aux événements mode, seconde main ou vente d’objets.');
+    }
+
     const fallbackImage = POP_UP_EVENTS.find((event) => event.category === input.category)
       ?? POP_UP_EVENTS[0];
     if (!fallbackImage) {
@@ -83,15 +96,16 @@ export class EventsService {
         category: input.category,
         type: EVENT_CATEGORY_LABELS[input.category],
         city: input.city,
-        location: input.location,
-        lat: cityCoordinates.lat,
-        lng: cityCoordinates.lng,
+        location,
+        lat: input.coordinates.lat,
+        lng: input.coordinates.lng,
         date: input.date,
         time: input.time,
         image: fallbackImage.image,
         image_alt: `${input.title} à ${input.city}`,
         description: input.description,
         ticket_price_cents: input.ticketPriceCents,
+        stand_rental_enabled: input.standRentalEnabled,
         created_by: user.id
       })
       .select()
@@ -132,9 +146,11 @@ export class EventsService {
         rows.push(...data);
       } while (rows.length < total);
 
+      const persistedEvents = rows.map((row) => this.toPopUpEvent(row));
+      const persistedTitles = new Set(persistedEvents.map((event) => event.title));
       this.eventState.set([
-        ...POP_UP_EVENTS,
-        ...rows.map((row) => this.toPopUpEvent(row))
+        ...POP_UP_EVENTS.filter((event) => !persistedTitles.has(event.title)),
+        ...persistedEvents
       ]);
       this.loaded = true;
     } catch (error) {
@@ -149,6 +165,12 @@ export class EventsService {
   }
 
   private toPopUpEvent(row: EventRow): PopUpEvent {
+    const coordinates = { lat: row.lat, lng: row.lng };
+    if (!isCoherentEventLocation(row.city, row.location, coordinates)) {
+      throw new Error(`L’emplacement enregistré pour « ${row.title} » n’est pas cohérent avec sa ville.`);
+    }
+    const standRentalEnabled = row.stand_rental_enabled && supportsStandRentalCategory(row.category);
+
     return {
       id: row.id,
       title: row.title,
@@ -156,15 +178,18 @@ export class EventsService {
       type: row.type,
       city: row.city,
       location: row.location,
-      coordinates: { lat: row.lat, lng: row.lng },
+      coordinates,
       date: this.toDisplayDate(row.date),
       dateIso: row.date,
       time: row.time,
       image: row.image,
       imageAlt: row.image_alt,
       description: row.description,
-      createdBy: row.created_by,
+      createdBy: row.created_by ?? undefined,
+      paymentEventId: row.id,
       ticketPriceCents: row.ticket_price_cents,
+      standRentalEnabled,
+      ...(standRentalEnabled ? { standOptions: STANDARD_STAND_OPTIONS } : {}),
       capacity: 40,
       initialRegistered: 0
     };

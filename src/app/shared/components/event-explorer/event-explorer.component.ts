@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
 import { FormsModule } from '@angular/forms';
 
 import { EventCardComponent } from '../event-card/event-card.component';
-import { EventCategory, EVENT_CATEGORY_LABELS, PopUpEvent } from '../../../models/event.model';
+import { EventCategory, EVENT_CATEGORY_LABELS, isEventInPast, PopUpEvent } from '../../../models/event.model';
 
 type FilterValue = EventCategory | 'all';
 
@@ -37,10 +37,17 @@ export class EventExplorerComponent {
 
   get filteredEvents(): PopUpEvent[] {
     return this.events.filter((event) => {
+      if (isEventInPast(event.dateIso)) {
+        return false;
+      }
       const matchesCategory = this.activeFilter === 'all' || event.category === this.activeFilter;
       const matchesCity = this.selectedCity === 'all' || event.city === this.selectedCity;
       return matchesCategory && matchesCity;
     });
+  }
+
+  get pastEvents(): PopUpEvent[] {
+    return this.events.filter((event) => isEventInPast(event.dateIso));
   }
 
   selectFilter(filter: FilterValue): void {

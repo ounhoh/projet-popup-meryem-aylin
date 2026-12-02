@@ -53,7 +53,7 @@ L’inscription et la connexion reposent sur [Supabase Auth](https://supabase.co
 
 ## Paiement visiteur en mode test
 
-L'organisateur indique le prix du billet à la création : 0 € pour une entrée gratuite, ou de 0,50 € à 999 999,99 € pour un paiement test. Les événements existants et fictifs sans prix ne sont pas payables. Le visiteur doit être connecté ; le montant est relu depuis Supabase par la fonction serveur et le paiement est effectué sur Stripe Checkout, au bénéfice du compte Stripe de la plateforme.
+L'organisateur indique le prix du billet à la création : 0 € pour une entrée gratuite, ou de 0,50 € à 999 999,99 € pour un paiement test. Les événements fictifs sans enregistrement Supabase ne sont pas payables. Pour rendre l'événement de démonstration PAALM payable à 8 € en mode test, exécuter manuellement `supabase/paalm_event.sql` après `events.sql` et `registrations_and_stands.sql`. Le visiteur doit être connecté ; le montant est relu depuis Supabase par la fonction serveur et le paiement est effectué sur Stripe Checkout, au bénéfice du compte Stripe de la plateforme.
 
 Pour activer le parcours :
 
@@ -70,7 +70,19 @@ Pour activer le parcours :
 4. Dans le tableau de bord Stripe **en mode test**, ajouter un webhook vers `https://<project-ref>.supabase.co/functions/v1/stripe-webhook`, avec les événements `checkout.session.completed` et `checkout.session.async_payment_succeeded`. Copier son secret de signature dans le secret Supabase `STRIPE_WEBHOOK_SECRET`.
 5. Créer un événement payant, se connecter comme visiteur et tester avec la carte Stripe `4242 4242 4242 4242`, une date future et un CVC quelconque. Vérifier également l'annulation et, après le webhook, la présence du paiement dans `payment_orders`. Les anciennes fiches peuvent recevoir un prix via Supabase, en centimes, dans `ticket_price_cents`.
 
-Le retour du navigateur vérifie le statut auprès de Stripe. Le webhook signé ou cette vérification serveur enregistre la confirmation dans `payment_orders` ; elle peut arriver après le retour. Les événements gratuits ne déclenchent pas de paiement ni d'inscription. Cette version ne délivre pas de billet, ne gère ni places limitées ni remboursements, et interdit les clés Stripe réelles : elle n'est pas prête pour encaisser de l'argent réel.
+Le retour du navigateur vérifie le statut auprès de Stripe. Le webhook signé ou cette vérification serveur enregistre la confirmation dans `payment_orders` ; elle peut arriver après le retour. Les événements gratuits ne déclenchent pas de paiement ni d'inscription. Une participation payée peut être annulée depuis « Mes événements », mais aucun remboursement automatique n'est effectué et l'historique du paiement est conservé. Cette version ne délivre pas de billet, ne gère ni places limitées ni remboursements, et interdit les clés Stripe réelles : elle n'est pas prête pour encaisser de l'argent réel.
+
+## Avis des participants et location de stands
+
+Pour activer les avis, exécuter dans le SQL Editor Supabase, dans cet ordre, `supabase/events.sql`, `supabase/registrations_and_stands.sql`, `supabase/payments.sql`, puis `supabase/event_reviews.sql`. La dernière migration crée les avis, leurs politiques RLS, la relation avec les événements et la vérification d’éligibilité. Un participant doit avoir une inscription confirmée ou un paiement enregistré, ne pas avoir annulé une participation payée, et l’événement doit être passé ; chaque compte ne peut publier qu’un avis par événement. Les événements futurs affichent uniquement « Les avis seront disponibles après l’événement. »
+
+Les avis de démonstration sont séparés des avis réels dans `event_review_demos`, lisibles publiquement et signalés dans l’interface. Pour ajouter les deux événements passés et leurs vingt avis d’exemple (dix par événement), exécuter manuellement `supabase/event_reviews_demo.sql` après les migrations ci-dessus. Ces événements sont publics, sans compte créateur et apparaissent sous le nom POP UP ; le profil existant recherché (`aylin-danistekin@outlook.fr`, avec repli sur `aylindanistekin@outlook.fr`) est seulement inscrit aux événements pour pouvoir publier ses propres avis. Le script s’arrête clairement si le profil est absent ou ambigu, et ne crée jamais de compte dans `auth.users`. Les événements et avis de démonstration ne sont pas des participations ou avis réels.
+
+La location de stands est contrôlée par le champ `stand_rental_enabled` de l’événement et par sa catégorie. Elle n’est présentée que lorsque l’organisateur l’a activée pour un événement de mode, seconde main ou vente d’objets. Les réservations sont ouvertes aux particuliers et demandent uniquement un nom et une adresse e-mail personnelle. Réexécuter `supabase/registrations_and_stands.sql` sur une base existante rend facultatif l’ancien champ `brand_name`.
+
+Dans « Mes événements », les inscriptions en liste d’attente sont lues depuis `event_registrations`. Le rang et le nombre de personnes sont calculés selon `created_at` dans Supabase ; actualiser la page recalcule les positions et retire les inscriptions supprimées ou confirmées. Une inscription gratuite ou une place en liste d’attente peut être annulée depuis cette page. L’annulation d’une participation payée est définitive, n'entraîne aucun remboursement automatique et est enregistrée séparément sans supprimer le paiement.
+
+Sur une base déjà configurée, réexécuter `supabase/registrations_and_stands.sql`, `supabase/payments.sql` et `supabase/event_reviews.sql` dans cet ordre pour activer les fonctions d’annulation et empêcher la publication d’un avis après l’annulation d’une participation payée.
 
 ### Mes événements et protection contre les paiements répétés
 
